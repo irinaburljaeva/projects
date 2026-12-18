@@ -200,7 +200,7 @@ listen:{t:'Слушать',btn:'▶ Слушать',h:'Звучит только
 echo:{t:'Эхо',btn:'▶ Повторять за мной',h:'Учимся с подсказкой: звучит кусочек вашей партии, потом пауза такой же длины — повторите его голосом. И так кусочек за кусочком.'},
 together:{t:'С хором',btn:'▶ Петь с хором',h:'Звучат все три партии, ваша громче. Пойте вместе с ней.'},
 notes:{t:'Нота за нотой',mic:1,btn:'▶ Послушать',h:'Тюнер, как для гитары. Слушаете ноту и тянете её голосом. «Нужно» — какую ноту петь, стрелка показывает, где вы: левее — ниже, правее — выше. Держите стрелку в зелёной зоне — и тюнер перейдёт к следующей ноте. Можно нажать на любой слог, чтобы начать с него.'},
-without:{t:'Без своей партии',mic:1,btn:'▶ Петь без своей партии',h:'Звучат две другие партии, а вашей нет — как на сцене. Пока поёте, тюнер показывает, попадаете ли вы в текущую ноту. В конце слоги окрасятся: зелёные — попали, жёлтые — почти, красные — мимо.'},
+without:{t:'Проверка с хором',mic:1,btn:'▶ Петь с хором',h:'Звучат все три партии, как на репетиции, а вы поёте свою. Тюнер показывает, попадаете ли вы в текущую ноту, а в конце слоги окрасятся: зелёные — попали, жёлтые — почти, красные — мимо. Пойте в наушниках, иначе микрофон услышит вашу партию из динамика.'},
 alone:{t:'A cappella',mic:1,btn:'▶ Петь a cappella',h:'Как на концерте: прозвучит первая нота и отсчёт, и вы поёте весь фрагмент без музыки. Тюнер подсказывает по ходу, в конце слоги окрасятся по попаданию, а потом фрагмент прозвучит правильно — для сравнения.'}};
 const modesOf=c=>c.ura?['listen','alone']:c.synth?['listen','echo','notes','alone']:c.short?['listen','echo','together','notes','without','alone']:['listen','together','notes','without','alone'];
 
@@ -431,7 +431,7 @@ function micTick(){if(!mic||!playing||!cur)return;const k=cur.k;const sing=(S.mo
 // ---------- step machine ----------
 function steps(){
   const c=CARDS[S.card],m=S.mode,me=S.voice,out=[];
-  const vols=m==='together'?PARTS.map((_,i)=>i===me?1:.5):m==='without'?PARTS.map((_,i)=>i===me?0:1):PARTS.map((_,i)=>i===me?1:0);
+  const vols=m==='together'?PARTS.map((_,i)=>i===me?1:.5):m==='without'?PARTS.map((_,i)=>i===me?1:.55):PARTS.map((_,i)=>i===me?1:0);
   const ref=[];if(m==='alone')out.push({k:'tone',n:MY[0]},{k:'wait',s:.5});
   out.push({k:'count'});
   const groups=[];
@@ -440,7 +440,7 @@ function steps(){
     if(L.kind==='u'){if(m==='alone'){out.push({k:'ugap',L,you:1});ref.push({k:'ura',L,ref:1})}else out.push({k:'ura',L});continue}
     if(L.kind==='c'){
       if(m==='alone'){out.push({k:'gap',L,you:1});ref.push({k:'synth',L,mel:1,ref:1})}
-      else{out.push({k:'synth',L,acc:m==='together'||m==='without',mel:m!=='without'});if(m==='echo')out.push({k:'wait',s:.5,turn:1},{k:'gap',L,you:1,extra:1.5},{k:'wait',s:.9,nxt:1})}
+      else{out.push({k:'synth',L,acc:m==='together'||m==='without',mel:true});if(m==='echo')out.push({k:'wait',s:.5,turn:1},{k:'gap',L,you:1,extra:1.5},{k:'wait',s:.9,nxt:1})}
       continue}
     if(m==='alone'){out.push({k:'gap',L,you:1});ref.push({k:'rec',L,vols:PARTS.map((_,i)=>i===me?1:0),ref:1});continue}
     out.push({k:'rec',L,vols});if(m==='echo')out.push({k:'wait',s:.5,turn:1},{k:'gap',L,you:1,extra:1.5},{k:'wait',s:.9,nxt:1})}
@@ -514,4 +514,3 @@ render();
 </script>
 </body>
 </html>
-
