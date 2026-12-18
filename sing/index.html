@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 </style>
 <div class="wrap">
 <div class="top">
-<h1>Славься</h1>
+<div class="ttl"><h1>Славься</h1><button class="qbtn" id="vtBtn" aria-label="Какой у меня голос?">?</button></div>
 <div class="opts">
 <div class="pill" id="pVoice"><button data-v="0">Девушки</button><button data-v="1">Тенора</button><button data-v="2">Басы</button></div>
 <div class="pill" id="pSpeed"><button data-v="slow">Медленно</button><button data-v="norm">Как в хоре</button></div>
@@ -106,6 +106,23 @@ button{font:inherit;cursor:pointer;color:inherit}
 .big{flex:1;min-height:58px;border-radius:29px;border:0;background:var(--acc);color:#fff;font:700 20px Rubik,sans-serif}
 .big.ld{background:linear-gradient(90deg,var(--acc) var(--p,0%),color-mix(in srgb,var(--acc) 35%,var(--bg)) var(--p,0%));font-size:17px;cursor:progress}
 .big.ld:disabled{opacity:1}
+.ttl{display:flex;align-items:center;justify-content:space-between;width:100%}
+.qbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font:700 20px Rubik,sans-serif;flex:none}
+.vt{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.vt[hidden]{display:none}
+.vtb{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.vt{align-items:center}.vtb{border-radius:20px}}
+.vtb h2{font:700 26px/1.1 Rubik,sans-serif;margin:0 0 8px}
+.vtb p{margin:6px 0 12px;font-size:16px;line-height:1.45}
+.vtb .x{float:right;width:40px;height:40px;border-radius:50%;border:0;background:none;font-size:22px}
+.vbtn{display:block;width:100%;min-height:52px;border-radius:26px;border:0;background:var(--acc);color:#fff;font:700 18px Rubik,sans-serif;margin:8px 0}
+.vbtn.sec{background:none;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chips button{min-height:44px;min-width:64px;padding:0 10px;border-radius:12px;border:1.5px solid var(--line);background:none;font-size:15px}
+.chips button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.vlive{font:700 22px Rubik,sans-serif;text-align:center;min-height:30px;margin:6px 0}
+.vres{font:800 34px/1.1 Rubik,sans-serif;margin:4px 0 8px;color:var(--acc)}
+.vsmall{font-size:14px!important;color:var(--mute)}
 .tuner{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:10px;align-items:center;margin-bottom:6px}
 .tn{text-align:center;line-height:1.1}.tn small{display:block;font-size:12px;color:var(--mute)}.tn b{font:800 22px Rubik,sans-serif}
 .meter{position:relative;height:34px;border-radius:17px;background:light-dark(#ebe7e0,#262838);overflow:hidden}
@@ -127,6 +144,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <button class="sec" id="next">Получилось →</button>
 </div></div>
 
+<div class="vt" id="vt" hidden role="dialog" aria-modal="true" aria-labelledby="vtH"><div class="vtb" id="vtBody"></div></div>
 <script>
 {
 const VERSE=[
@@ -427,6 +445,66 @@ const NAMES=['до','до♯','ре','ре♯','ми','фа','фа♯','соль
 function micTick(){if(!mic||!playing||!cur)return;const k=cur.k;const sing=(S.mode==='alone'&&(k==='gap'||k==='ugap'))||(S.mode==='without'&&(k==='rec'||k==='synth'||k==='ura'));
   if(!sing)return;const now=ctx.currentTime;if(micTick.t&&now-micTick.t<.019)return;micTick.t=now;
   mic.getFloatTimeDomainData(micBuf);const kk=Math.max(1,Math.round(ctx.sampleRate/11025));FR.push(yin(down(micBuf,kk).subarray(0,1024),ctx.sampleRate/kk))}
+
+
+// ---------- voice type test ----------
+const OCT=m=>{const o=Math.floor(m/12)-1;return ({2:'большой',3:'малой',4:'первой',5:'второй',6:'третьей'})[o]?' '+({2:'большой',3:'малой',4:'первой',5:'второй',6:'третьей'})[o]+' октавы':''};
+const NN=m=>NAMES[((m%12)+12)%12]+OCT(m);
+let VT={sex:null,lo:null,hi:null,step:'start',rec:false},vtStream=null,vtAn=null,vtBuf=null;
+function vtOpen(){VT={sex:null,lo:null,hi:null,step:'start',rec:false};$('vt').hidden=false;vtRender()}
+function vtClose(){vtStop();$('vt').hidden=true}
+function vtStop(){VT.rec=false;if(vtStream){try{vtStream.getTracks().forEach(t=>t.stop())}catch(e){}vtStream=null;vtAn=null}}
+$('vtBtn').onclick=vtOpen;$('vt').onclick=e=>{if(e.target===$('vt'))vtClose()};
+function chipsFor(kind){const F=VT.sex==='f';
+  const list=kind==='lo'?(F?[67,65,64,62,60,59,57,55,53,52]:[55,53,52,50,48,47,45,43,41,40,38]):(F?[72,74,76,77,79,81,83,84]:[60,62,64,65,67,69,71,72]);
+  return '<div class="chips">'+list.map(m=>`<button data-m="${m}" aria-pressed="${VT[kind]===m}">${NAMES[m%12]}<br><small style="font-size:11px;opacity:.7">${OCT(m).replace(' октавы','').trim()}</small></button>`).join('')+'</div>'}
+function vtRender(){const b=$('vtBody'),st=VT.step;let h='<button class="x" id="vtX" aria-label="Закрыть">×</button>';
+  if(st==='start')h+=`<h2 id="vtH">Какой у меня голос?</h2><p>Короткая проверка: вы споёте самую низкую и самую высокую ноту, которые берёте удобно, без напряжения и хрипа. По ним тренажёр подскажет, какой у вас голос и какую партию выбрать.</p><p class="vsmall">Это примерная оценка. Точнее голос определяют вживую, на репетиции.</p>
+    <p><b>Какой у вас голос?</b></p><button class="vbtn" data-sex="f">Женский</button><button class="vbtn" data-sex="m">Мужской</button>`;
+  else if(st==='lo'||st==='hi'){const lo=st==='lo';
+    h+=`<h2 id="vtH">${lo?'Шаг 1. Самая низкая нота':'Шаг 2. Самая высокая нота'}</h2>
+    <p>${lo?'Нажмите «Записать» и тяните «а-а-а», плавно опускаясь вниз, пока звучит удобно. Как только появляется хрип или голос пропадает — остановитесь.':'Нажмите «Записать» и тяните «а-а-а», плавно поднимаясь вверх, пока звучит удобно. Не кричите и не переходите на писк — остановитесь, когда становится трудно.'}</p>
+    <div class="vlive" id="vtLive">${VT[st]!=null?'Записано: '+NN(VT[st]):''}</div>
+    <button class="vbtn" id="vtRec">${VT.rec?'■ Остановить':'🎤 Записать (8 секунд)'}</button>
+    <p class="vsmall" id="vtMicMsg"></p>
+    <details ${VT.nomic?'open':''}><summary>Без микрофона: выбрать по нотам</summary><p class="vsmall">Нажимайте на ноты по очереди и пойте вместе с ними. Выберите ${lo?'самую низкую':'самую высокую'}, которую спели удобно.</p>${chipsFor(st)}</details>
+    <button class="vbtn" id="vtNext" ${VT[st]==null?'disabled style="opacity:.4"':''}>Дальше →</button>`}
+  else if(st==='res'){const r=vtClassify();
+    h+=`<h2 id="vtH">Ваш результат</h2><p>Удобный диапазон: от <b>${NN(VT.lo)}</b> до <b>${NN(VT.hi)}</b>.</p><div class="vres">${r.type}</div><p>${r.text}</p>
+    <button class="vbtn" id="vtPick">Выбрать партию «${PARTS[r.part].n.split(' (')[0]}»</button><button class="vbtn sec" id="vtAgain">Пройти ещё раз</button><p class="vsmall">Это примерная оценка: на распевке голос раскрывается, и диапазон может оказаться шире.</p>`}
+  b.innerHTML=h;$('vtX').onclick=vtClose;
+  b.querySelectorAll('[data-sex]').forEach(x=>x.onclick=()=>{VT.sex=x.dataset.sex;VT.step='lo';vtRender()});
+  b.querySelectorAll('.chips button').forEach(x=>x.onclick=()=>{unlock();const m=+x.dataset.m;key(m,ctx.currentTime+.02,1.4,.4);VT[st]=m;vtRender();const d=$('vtBody').querySelector('details');if(d)d.open=true;VT.nomic=1});
+  if($('vtRec'))$('vtRec').onclick=()=>VT.rec?vtStopRec():vtStartRec(st);
+  if($('vtNext'))$('vtNext').onclick=()=>{if(VT[st]==null)return;vtStop();VT.step=st==='lo'?'hi':'res';vtRender()};
+  if($('vtPick'))$('vtPick').onclick=()=>{const r=vtClassify();stop();S.voice=r.part;save();vtClose();render()};
+  if($('vtAgain'))$('vtAgain').onclick=vtOpen}
+let vtFr=[],vtT0=0;
+async function vtStartRec(st){
+  try{unlock();if(!vtAn){if(mic){vtAn=mic}else{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+      vtStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+      if(ctx.state!=='running')await ctx.resume();const sn=ctx.createMediaStreamSource(vtStream);vtAn=ctx.createAnalyser();vtAn.fftSize=4096;sn.connect(vtAn)}
+      vtBuf=new Float32Array(vtAn.fftSize)}}
+  catch(e){VT.nomic=1;vtRender();$('vtMicMsg').textContent='Микрофон недоступен. Выберите ноту по кнопкам ниже.';return}
+  VT.rec=true;vtFr=[];vtT0=performance.now();$('vtRec').textContent='■ Остановить';
+  const loop=()=>{if(!VT.rec)return;vtAn.getFloatTimeDomainData(vtBuf);const kk=Math.max(1,Math.round(ctx.sampleRate/11025));const m=yin(down(vtBuf,kk).subarray(0,1024),ctx.sampleRate/kk);
+    if(m!=null&&m>30&&m<96){vtFr.push(m);$('vtLive').textContent='Слышу: '+NN(Math.round(m))}else $('vtLive').textContent='…';
+    const left=8-(performance.now()-vtT0)/1000;if(left<=0){vtStopRec();return}$('vtRec').textContent='■ Остановить ('+Math.ceil(left)+')';setTimeout(loop,40)};loop()}
+function vtStopRec(){const st=VT.step;VT.rec=false;
+  // keep stable pitches only: median-smooth and drop jumps
+  const f=vtFr.map((v,i,a)=>{const w=a.slice(Math.max(0,i-3),i+4);return med(w)}).filter((v,i,a)=>i>2&&i<a.length-2);
+  if(f.length<12){vtRender();$('vtMicMsg').textContent='Голос почти не слышно. Попробуйте ещё раз громче или выберите ноту по кнопкам.';return}
+  const q=[...f].sort((a,b)=>a-b),p=st==='lo'?q[Math.floor(q.length*.06)]:q[Math.floor(q.length*.94)];
+  VT[st]=Math.round(p);vtRender()}
+function vtClassify(){const L=VT.lo,H=VT.hi;
+  if(VT.sex==='f'){
+    if(H>=79&&L>=57)return {type:'Сопрано',part:0,text:'Высокий женский голос: вам удобно наверху. В этом хоре сопрано и альты поют вместе — ваша партия «Девушки».'};
+    if(H<=76||L<=55)return {type:'Альт',part:0,text:'Низкий женский голос: вам удобнее внизу. В этом хоре альты и сопрано поют вместе — ваша партия «Девушки».'};
+    return {type:'Меццо-сопрано',part:0,text:'Средний женский голос, между сопрано и альтом. Ваша партия — «Девушки».'}}
+  if(H>=67&&L>=45)return {type:'Тенор',part:1,text:'Высокий мужской голос: вам удобно наверху. Ваша партия — «Тенора».'};
+  if(L<=43||H<=62)return {type:'Бас',part:2,text:'Низкий мужской голос: вам удобно внизу. Ваша партия — «Басы».'};
+  return H>=65?{type:'Баритон',part:1,text:'Средний мужской голос, между тенором и басом. Верх вы берёте легко, поэтому попробуйте партию «Тенора». Если там будет высоко — переходите в «Басы».'}
+             :{type:'Баритон',part:2,text:'Средний мужской голос, между тенором и басом. Наверху вам труднее, поэтому начните с партии «Басы». Если там низко — попробуйте «Тенора».'}}
 
 // ---------- step machine ----------
 function steps(){
