@@ -89,10 +89,11 @@ button{font:inherit;cursor:pointer;color:inherit}
 #ckOut ul{margin:6px 0 0;padding-left:18px}
 .sy.ok span{color:#1f9d63}.sy.close span{color:#c98a00}.sy.bad span{color:var(--acc);text-decoration:underline wavy}.sy.miss span{opacity:.35}
 .lg{display:inline-flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:4px}
+.live{font:600 16px Inter,sans-serif;min-height:24px;color:var(--mute)}.live.ok{color:#1f9d63}.live.close{color:#c98a00}.live.bad{color:var(--acc)}
 .you{font:700 15px Inter,sans-serif;color:var(--acc);min-height:22px}
 </style>
 <div class="wrap">
-<div class="you" id="you"></div>
+<div class="you" id="you"></div><div class="live" id="live" hidden></div>
 <div class="stairs" id="stairs"></div>
 <div class="check"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
 <button class="ckb" id="ckBtn">🎤 Проверить попадание</button>
@@ -104,11 +105,14 @@ button{font:inherit;cursor:pointer;color:inherit}
 .bar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1.5px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 .bar .wrap{display:flex;gap:10px;align-items:center}
 .big{flex:1;min-height:58px;border-radius:29px;border:0;background:var(--acc);color:#fff;font:700 20px Rubik,sans-serif}
+.big.ld{background:linear-gradient(90deg,var(--acc) var(--p,0%),color-mix(in srgb,var(--acc) 35%,var(--bg)) var(--p,0%));font-size:17px;cursor:progress}
+.big.ld:disabled{opacity:1}
+#ldMsg{margin:0 0 8px;font-size:14px;color:var(--mute);text-align:center}
 .sec{min-height:58px;padding:0 18px;border-radius:29px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
 .sec.go{background:var(--done);border-color:var(--done);color:#fff}
 .foot{color:var(--mute);font-size:13px;padding:18px 0 30px}
 </style>
-<div class="bar"><div class="wrap">
+<div class="bar"><div class="wrap" style="display:block"><p id="ldMsg" hidden></p></div><div class="wrap">
 <button class="sec" id="back" aria-label="Предыдущий шаг">←</button>
 <button class="big" id="play">▶ Слушать</button>
 <button class="sec" id="next">Получилось →</button>
@@ -238,7 +242,7 @@ function render(){
   $('play').textContent=MODES[S.mode].btn;
   showNote();
   const last=S.card===CARDS.length-1&&S.mode===ms[ms.length-1];$('next').textContent=last?'Готово ✓':'Получилось →';
-  stairs();$('you').textContent='';$('ckOut').innerHTML='';
+  stairs();$('you').textContent='';$('ckOut').innerHTML='';loadUI();
 }
 function stairs(){
   const ps=MY.map(n=>n.p),lo=Math.min(...ps),hi=Math.max(...ps);const step=Math.min(7,70/Math.max(1,hi-lo));
@@ -260,11 +264,29 @@ const noteAt=b=>MY.findIndex(n=>b>=n.t-.02&&b<n.t+n.d-.02);
 let ctx,master,unlocked=false;const BUF={};
 const FILES=['up','low','bass','ura'];
 function ac(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.95;master.connect(ctx.destination);loadAll()}return ctx}
-function loadAll(){for(const f of FILES)for(const v of ['','_s'])fetch(f+v+'.mp3').then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no))).then(bf=>{BUF[f+v]=bf;ready()}).catch(()=>{})}
-function ready(){const n=Object.keys(BUF).length;$('recnote').dataset.load=n<8?'Загружаю записи… '+n+'/8':'';showNote()}
-function showNote(){const c=CARDS[S.card];$('recnote').textContent=($('recnote').dataset.load||'')||(c.synth?'Здесь звучит синтезатор.':'')}
+const SIZES={up:352801,low:343188,bass:327097,ura:132746,up_s:440573,low_s:428661,bass_s:408599,ura_s:165555};
+const GOT={};let loadErr=false,loadStarted=false;
+const setOf=x=>FILES.map(f=>f+x);
+async function loadOne(n){if(BUF[n])return;const r=await fetch(n+'.mp3');if(!r.ok)throw 0;
+  let ab;if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;GOT[n]=got;loadUI()}
+    const u=new Uint8Array(got);let o=0;for(const p of parts){u.set(p,o);o+=p.length}ab=u.buffer}
+  else{ab=await r.arrayBuffer();GOT[n]=ab.byteLength}
+  BUF[n]=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));GOT[n]=SIZES[n];loadUI()}
+async function loadAll(){if(loadStarted)return;loadStarted=true;loadErr=false;loadUI();
+  const first=sfx(),order=[...setOf(first),...setOf(first?'':'_s')];
+  try{for(const n of order)await loadOne(n)}catch(e){loadErr=true;loadStarted=false;loadUI()}}
+const setReady=()=>setOf(sfx()).every(n=>BUF[n]);
+function loadUI(){const b=$('play');if(!b)return;const c=CARDS[S.card];
+  if(playing)return;
+  if(c.synth||setReady()){b.disabled=false;b.classList.remove('ld');b.style.removeProperty('--p');if(b.dataset.ld){b.textContent=MODES[S.mode].btn;delete b.dataset.ld}$('ldMsg').hidden=true;return}
+  const set=setOf(sfx()),tot=set.reduce((a,n)=>a+SIZES[n],0),got=set.reduce((a,n)=>a+Math.min(SIZES[n],GOT[n]||0),0),p=Math.min(99,Math.round(100*got/tot));
+  b.disabled=true;b.classList.add('ld');b.style.setProperty('--p',p+'%');b.dataset.ld=1;
+  if(loadErr){b.disabled=false;b.textContent='↻ Повторить';$('ldMsg').hidden=false;$('ldMsg').textContent='Не получилось загрузить записи. Проверьте интернет.'}
+  else{b.textContent='Загрузка '+p+'%';$('ldMsg').hidden=false;$('ldMsg').textContent='Записи партий загружаются один раз, это займёт несколько секунд.'}}
+function showNote(){const c=CARDS[S.card];$('recnote').textContent=c.synth?'Здесь звучит синтезатор.':''}
 function unlock(){ac();if(ctx.state==='suspended')ctx.resume();if(unlocked)return;unlocked=true;
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(navigator.audioSession&&!mic)navigator.audioSession.type='playback'}catch(e){}
   try{const k=new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAACAgICA');k.loop=true;k.setAttribute('playsinline','');k.volume=.01;k.play().catch(()=>{})}catch(e){}}
 const fileOf=i=>PARTS[i].src.replace('.mp3','');
 const sfx=()=>S.speed==='slow'?'_s':'';
@@ -348,11 +370,32 @@ function showCheck(r){
   ${S.mode==='alone'&&r.drift!=null&&Math.abs(r.drift)>=.3?`<p>К концу тон ${r.drift<0?'опустился':'поднялся'} ${semi(r.drift)}.</p>`:''}`}
 let mic=null,micBuf=null,FR=[],micState='unknown';
 $('ckBtn').onclick=async()=>{
-  if(mic){$('ckMsg').textContent='Микрофон включён. Нажмите «Петь…» и пойте, лучше в наушниках.';return}
-  try{ac();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+  if(mic){$('ckMsg').textContent='Микрофон включён. Выберите режим «Эхо», «С хором», «Без своей партии» или «A cappella», нажмите кнопку внизу и пойте. Лучше в наушниках.';return}
+  const fail=t=>{$('ckFileL').hidden=false;$('ckMsg').textContent=t+' Пока можно записать себя на диктофон или видео и загрузить файл.'};
+  if(!window.isSecureContext){fail('Микрофон работает только на сайтах с адресом https://.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail(window.self!==window.top?'Микрофон недоступен внутри этого окна. Откройте тренажёр отдельной страницей в Safari или Chrome.':'Этот браузер не даёт доступ к микрофону. Откройте страницу в Safari или Chrome, а не во встроенном браузере Telegram или Instagram.');return}
+  $('ckMsg').textContent='Разрешите доступ к микрофону во всплывающем окне…';
+  try{ac();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+    if(ctx.state==='suspended')await ctx.resume();
     const sn=ctx.createMediaStreamSource(st);mic=ctx.createAnalyser();mic.fftSize=4096;sn.connect(mic);micBuf=new Float32Array(mic.fftSize);
-    $('ckBtn').textContent='🎤 Микрофон включён';$('ckMsg').textContent='Нажмите «Петь…» и пойте, лучше в наушниках. После фрагмента покажу результат.';$('ckFileL').hidden=true}
-  catch(e){$('ckFileL').hidden=false;$('ckMsg').textContent='Здесь микрофон недоступен. Запишите, как поёте этот фрагмент, на видео или диктофон и загрузите файл.'}};
+    $('ckBtn').textContent='🎤 Микрофон включён';$('ckFileL').hidden=true;$('live').hidden=false;liveLoop();
+    $('ckMsg').textContent='Работает! Спойте что-нибудь — увидите ноту. Затем выберите режим, где вы поёте («Эхо», «С хором», «Без своей партии», «A cappella»), и нажмите кнопку внизу. Во время пения увидите, попадаете ли вы, а в конце — разбор по слогам. Лучше в наушниках.'}
+  catch(e){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}
+    const n=e&&e.name;
+    fail(n==='NotAllowedError'||n==='SecurityError'?(window.self!==window.top?'Микрофон заблокирован внутри этого окна. Откройте тренажёр отдельной страницей в Safari или Chrome.':'Доступ к микрофону запрещён. Разрешите его для этого сайта в настройках браузера (в Safari: «аА» в адресной строке → Настройки сайта → Микрофон) и обновите страницу.'):
+      n==='NotFoundError'?'Микрофон не найден.':'Не получилось включить микрофон ('+(n||'ошибка')+').')}};
+// live pitch indicator
+let liveT=0;
+function liveLoop(){if(!mic)return;const now=performance.now();if(now-liveT>60){liveT=now;
+  mic.getFloatTimeDomainData(micBuf);const kk=Math.max(1,Math.round(ctx.sampleRate/11025));const m=yin(down(micBuf,kk).subarray(0,1024),ctx.sampleRate/kk);
+  const el=$('live');if(m==null){el.className='live';el.textContent='🎤 тишина';}
+  else{const tgt=playing&&lastOn>=0?MY[lastOn]:null;const nm=NAMES[((Math.round(m)%12)+12)%12];
+    if(tgt){const d=f12(m-tgt.p);const a=Math.abs(d);el.className='live '+(a<=.5?'ok':a<=1?'close':'bad');
+      el.textContent='🎤 '+(a<=.5?'попадаете ✓':d<0?'ниже — поднимите голос ↑':'выше — опустите голос ↓')}
+    else{el.className='live';el.textContent='🎤 вы поёте: '+nm}}}
+  requestAnimationFrame(liveLoop)}
+const NAMES=['до','до♯','ре','ре♯','ми','фа','фа♯','соль','соль♯','ля','ля♯','си'];
 $('ckFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ckMsg').textContent='Анализирую…';$('ckOut').innerHTML='';
   try{ac();const ab=await f.arrayBuffer();const bf=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));
     const ch=bf.getChannelData(0),k=Math.max(1,Math.round(bf.sampleRate/11025)),sr=bf.sampleRate/k,x=down(ch,k),hop=Math.round(sr*.02),N=1024,fr=[];
@@ -385,9 +428,10 @@ function steps(){
 
 let playing=false,raf=0,Q=[],cur=null,st=0;
 function stop(){playing=false;cancelAnimationFrame(raf);if(ctx)killAll();cur=null;
-  $('play').textContent=MODES[S.mode].btn;$('you').textContent='';clearMarks()}
+  $('play').textContent=MODES[S.mode].btn;delete $('play').dataset.ld;$('you').textContent='';clearMarks()}
 function play(){unlock();stop();
-  if(Object.keys(BUF).length<8&&!CARDS[S.card].synth){$('you').textContent='Записи ещё загружаются, секунду…';setTimeout(()=>{if(Object.keys(BUF).length>=8)play();else $('you').textContent='Записи не загрузились. Проверьте интернет и нажмите ещё раз.'},1500);return}
+  if(loadErr&&!CARDS[S.card].synth){loadAll();return}
+  if(!setReady()&&!CARDS[S.card].synth){loadUI();return}
   Q=steps();playing=true;FR=[];$('ckOut').innerHTML='';$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.remove('ok','close','bad','miss'));$('play').textContent='■ Стоп';st=ctx.currentTime+.08;next();frame()}
 // each step gets absolute start st (sec, ctx clock) and duration dur; scheduled right away
 function next(){cur=Q.shift()||null;
