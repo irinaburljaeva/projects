@@ -185,6 +185,8 @@ const VLINES=[[0,8],[8,16],[16,24],[24,30],[30,39],[39,47],[47,55],[55,64]];
 const CLINES=[[0,8],[8,16],[16,27]];
 // «Ура» x4: moments in the chords recording (seconds, normal speed)
 const URA_T=[['Ура!',1.25,5.45],['Ура!',5.5,8.95],['Ура!',9.0,11.7],['У',11.75,12.45],['ра!',12.5,16.2]];const U0=1.1,UB=.3033;
+// coda «Славься, славься, наш народ» tempo (sec per beat)
+const cbt=()=>S.speed==='slow'?.3033:.2426;
 const CARDS=[
 {k:'Фраза 1',parts:[['v1',0,16]],short:1},{k:'Фраза 2',parts:[['v1',16,30]],short:1},{k:'Фразы 1 и 2 вместе',parts:[['v1',0,30]],short:1},
 {k:'Фраза 3',parts:[['v1',30,47]],short:1},{k:'Фраза 4',parts:[['v1',47,64]],short:1},{k:'Фразы 3 и 4 вместе',parts:[['v1',30,64]],short:1},
@@ -456,7 +458,7 @@ function play(){unlock();stop();
 function next(){cur=Q.shift()||null;
   if(!cur){playing=false;$('play').textContent='↻ Ещё раз';clearMarks();if(mic&&FR.length>20&&MODES[S.mode].mic)showCheck(evaluate(FR));$('you').textContent=S.mode==='alone'?'Всё совпадало? Если да — жмите «Получилось». Если нет — ещё раз.':'';return}
   const sp=SP(),me=S.voice,s=cur;s.at=st;
-  if(s.k==='count'){const L=s.L||SONG.lines[0],n=s.n||4;const bt=L.kind==='c'||L.kind==='u'?.3033/sp:(tOf(me,viOf(L.kind),L.a+4)-tOf(me,viOf(L.kind),L.a))/4/sp;s.beat=bt;
+  if(s.k==='count'){const L=s.L||SONG.lines[0],n=s.n||4;const bt=L.kind==='c'||L.kind==='u'?cbt():(tOf(me,viOf(L.kind),L.a+4)-tOf(me,viOf(L.kind),L.a))/4/sp;s.beat=bt;
     for(let i=0;i<n;i++)tick(st+i*bt,i===0);s.dur=n*bt-.04}
   else if(s.k==='wait')s.dur=s.s;
   else if(s.k==='tone'){const n=s.n;
@@ -472,8 +474,8 @@ function next(){cur=Q.shift()||null;
         const last=k===ks.length-2,tail=last?-.03:Math.min(.4,Math.max(.06,(w1-w0)-(o1-o0)+.06));
         playBuf(name,st+w0-(k?0.004:.04),o0-(k?0.004:.04),(o1-o0)+tail+(k?0:.04),s.vols[i],k?.006:.025)}});
     if(s.vols[me]===0){/*highlight still follows my timeline*/}}
-  else if(s.k==='gap'){const L=s.L;if(L.kind==='c')s.dur=(L.z-L.a)*.3033/sp;else{const vi=viOf(L.kind);s.vi=vi;s.t0=tOf(me,vi,L.a)/sp;s.dur=tOf(me,vi,L.z)/sp-s.t0}if(s.extra)s.dur+=s.extra}
-  else if(s.k==='synth'){const L=s.L,tb=.3033/sp;s.dur=(L.z-L.a)*tb;
+  else if(s.k==='gap'){const L=s.L;if(L.kind==='c')s.dur=(L.z-L.a)*cbt();else{const vi=viOf(L.kind);s.vi=vi;s.t0=tOf(me,vi,L.a)/sp;s.dur=tOf(me,vi,L.z)/sp-s.t0}if(s.extra)s.dur+=s.extra}
+  else if(s.k==='synth'){const L=s.L,tb=cbt();s.dur=(L.z-L.a)*tb;
     for(const n of MY)if(n.t>=L.off&&n.t<L.off+L.z-L.a&&s.mel)key(n.p,st+(n.t-L.off)*tb,n.d*tb,.36);
     if(s.acc)for(const c of SONG.chords)if(c.t>=L.off&&c.t<L.off+L.z-L.a){const pcs=CHORD[c.c];key(40+((pcs[0]-4+12)%12),st+(c.t-L.off)*tb,tb,.22);pcs.forEach(pc=>{let mm=55;while(mm%12!==pc)mm++;key(mm,st+(c.t-L.off)*tb,tb,.09)})}}
   else if(s.k==='ura'){s.dur=(16.2-U0)/sp;playBuf('ura'+sfx(),st,U0/sp,s.dur,1)}
@@ -512,3 +514,4 @@ render();
 </script>
 </body>
 </html>
+
