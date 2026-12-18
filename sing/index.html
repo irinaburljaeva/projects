@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Славься — тренажёр партии</title>
+<meta name="claude:search" content="Пошаговый тренажёр, чтобы выучить на слух одну из трёх хоровых партий (девушки, тенора, басы) песни «Славься» Глинки по фортепианным записям партий. Карточки по фразам: слушать, эхо, с хором, без своей партии, a cappella; слова стоят лесенкой и подсвечиваются в такт. Можно проверить попадание в ноты по записи своего пения.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#0f1018);--ink:light-dark(#17161c,#efedf3);--mute:light-dark(#66636d,#a4a1ae);--card:light-dark(#fff,#1a1b26);--line:light-dark(#e3ded6,#2b2d3b);--acc:#e8432a;--done:#1f9d63}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Rubik,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid #4aa8ff;outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 10px}
+.top h1{font-size:28px;font-weight:800}
+.top small{display:block;color:var(--mute);font-size:13px;font-family:Inter,sans-serif;font-weight:400;margin-top:2px}
+.pill{display:flex;border:1.5px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card)}
+.pill button{border:0;background:none;min-height:40px;padding:0 14px;font-size:15px;font-weight:500}
+.pill button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;padding:4px 0 14px;flex-wrap:wrap}
+.dots button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:12px;font-weight:600;padding:0}
+.dots button.done{background:var(--done);border-color:var(--done);color:#fff}
+.dots button.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+</style>
+<div class="wrap">
+<div class="top">
+<h1>Славься</h1>
+<div class="opts">
+<div class="pill" id="pVoice"><button data-v="0">Девушки</button><button data-v="1">Тенора</button><button data-v="2">Басы</button></div>
+<div class="pill" id="pSpeed"><button data-v="slow">Медленно</button><button data-v="norm">Как в хоре</button></div>
+</div>
+</div>
+<div class="dots" id="dots" aria-label="Карточки"></div>
+</div>
+
+<style>
+.card{background:var(--card);border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
+.card .wrap{padding-top:18px;padding-bottom:22px}
+.kicker{font-size:14px;color:var(--mute);font-weight:500}
+.card h2{font-size:clamp(26px,5.5vw,36px);font-weight:700;margin:4px 0 14px}
+.modes{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.modes button{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:none;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+.modes button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.modes button.ok::before{content:"✓";color:var(--done);font-weight:700}
+.rec{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:none;font-weight:600;font-size:15px;margin-top:4px}
+.rec[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.recnote{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.hint{margin:12px 0 4px;font-size:17px;line-height:1.45}
+</style>
+<section class="card">
+<div class="wrap">
+<div class="kicker" id="kicker"></div>
+<h2 id="title"></h2>
+<div class="modes" id="modes"></div>
+<p class="hint" id="hint"></p>
+<span class="recnote" id="recnote"></span>
+</div>
+</section>
+
+<style>
+.stairs{padding:14px 0 8px;display:flex;flex-direction:column;gap:18px}
+.ln{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:0;position:relative;border-bottom:1.5px dashed var(--line);padding-bottom:6px}
+.sy{flex-basis:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;border:0;background:none;padding:0 3px;min-height:44px}
+.sy span{display:block;font:600 clamp(17px,4.4vw,25px)/1.15 Rubik,sans-serif;padding:3px 6px;border-radius:9px;transition:background .1s,color .1s;white-space:nowrap}
+.sy i{display:block;height:4px;border-radius:2px;background:var(--line);margin:2px 6px 0}
+.sy.mel span{color:var(--mute);font-weight:500}
+.sy.past span{color:var(--mute)}
+.sy.on span{background:var(--acc);color:#fff}
+.sy.on i{background:var(--acc)}
+.ln.dim{opacity:.4}
+.check{padding:4px 0 18px}
+.ckb{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px;display:inline-flex;align-items:center;cursor:pointer}
+.ckb input{position:absolute;opacity:0;width:1px;height:1px}
+#ckMsg{font-size:14px;color:var(--mute);margin:8px 0 0}
+#ckOut{margin-top:10px;font-size:15px}
+#ckOut b{font:700 22px Rubik,sans-serif}
+#ckOut ul{margin:6px 0 0;padding-left:18px}
+.sy.ok span{color:#1f9d63}.sy.close span{color:#c98a00}.sy.bad span{color:var(--acc);text-decoration:underline wavy}.sy.miss span{opacity:.35}
+.lg{display:inline-flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:4px}
+.you{font:700 15px Inter,sans-serif;color:var(--acc);min-height:22px}
+</style>
+<div class="wrap">
+<div class="you" id="you"></div>
+<div class="stairs" id="stairs"></div>
+<div class="check"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="ckb" id="ckBtn">🎤 Проверить попадание</button>
+<label class="ckb" id="ckFileL" hidden>Загрузить запись<input type="file" id="ckFile" accept="audio/*,video/*"></label></div>
+<p id="ckMsg"></p><div id="ckOut"></div></div>
+</div>
+
+<style>
+.bar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1.5px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;gap:10px;align-items:center}
+.big{flex:1;min-height:58px;border-radius:29px;border:0;background:var(--acc);color:#fff;font:700 20px Rubik,sans-serif}
+.sec{min-height:58px;padding:0 18px;border-radius:29px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
+.sec.go{background:var(--done);border-color:var(--done);color:#fff}
+.foot{color:var(--mute);font-size:13px;padding:18px 0 30px}
+</style>
+<div class="bar"><div class="wrap">
+<button class="sec" id="back" aria-label="Предыдущий шаг">←</button>
+<button class="big" id="play">▶ Слушать</button>
+<button class="sec" id="next">Получилось →</button>
+</div></div>
+
+<script>
+{
+const VERSE=[
+[['C#5','A4',2,'Славь','Славь'],['B4','G#4',1,'_','_'],['A4','F#4',1,'ся,','ся,']],
+[['B4','G#4',2,'славь','славь'],['A4','F#4',1,'ся','ся'],['B4','E4',1,'ты,','из']],
+[['C#5','A4',2,'Русь','ро'],['E5','A4',1,'мо','да'],['C#5','A4',1,'_','в']],
+[['B4','G#4',3,'я!','род,'],[null,null,1,'','']],
+[['C#5','A4',2,'Славь','славь'],['B4','G#4',1,'ся','ся,'],['A4','F#4',1,'ты,','ве']],
+[['B4','G#4',2,'рус','ли'],['A4','F#4',1,'ска','кий'],['B4','E4',1,'я','наш']],
+[['C#5','A4',2,'на','рус'],['E5','A4',1,'ша','ский'],['C#5','A4',1,'зем','на']],
+[['B4','G#4',2,'ля!','род!'],['B4','G4',1,'Да','Вра'],['C#5','G4',1,'_','_']],
+[['D5','F#4',2,'бу','гов,'],['C#5','F#4',1,'дет','по'],['B4','F#4',1,'во','сяг']],
+[['A4','F#4',2,'ве','нув'],['A4','F#4',1,'ки','ших'],['G#4','F#4',1,'ве','на']],
+[['A4','F#4',2,'ков','край'],['F#5','A4',2,'силь','род']],
+[['E5','C#5',3,'на,','ной,'],['C#5','A4',1,'лю','ра']],
+[['B4','G#4',1,'би','зи'],['G#4','G#4',1,'_','_'],['A4','A4',1,'ма','бес'],['C#5','A4',1,'я','по']],
+[['B4','G#4',1,'на','щад'],['G#4','G#4',1,'_','_'],['A4','A4',1,'ша','но'],['C#5','A4',1,'род','мо']],
+[['B4','B4',2,'на','гу'],['B4','B4',1,'я','чей'],['B4','B4',1,'стра','ру']],
+[['E4','E4',3,'на!','кой.'],[null,null,1,'','']]
+];
+const VH=['A A E D','E E D E','A A A A','E E E E','A A E D','E E D E','A A A A','E E A7 A7','D D F#m Bm','F#m F#m D E','F#m F#m A A','A A A A','E E D A','E E D A','E E E E','E E E E'];
+const CODA=[
+[['C#5','A4',2,'Слав'],[null,null,2,'']],
+[['B4','E4',2,'ся,'],[null,null,2,'']],
+[['C#5','A4',2,'слав'],[null,null,2,'']],
+[['B4','E4',2,'ся,'],[null,null,2,'']],
+[['C#5','A4',2,'наш'],[null,null,2,'']],
+[['B4','E4',2,'на'],[null,null,2,'']],
+[['A4','A4',2,'род!'],[null,null,1,''],['A4','A4',1,'У']],
+[['A4','A4',4,'ра!']],
+[['A4','A4',3,'_'],['C#5','A4',1,'У']],
+[['C#5','A4',4,'ра!']],
+[['C#5','A4',3,'_'],['E5','A4',1,'У']],
+[['E5','A4',4,'ра!']],
+[['E5','A4',4,'_']],
+[['E5','A4',1,'_'],[null,null,3,'']]
+];
+const CH=['A A A A','E E E E','A A A A','E E E E','A A A A','E E E E','A A A A','A A A A','A A A A','A A A A','A A A A','A A A A','A A A A','A A A A'];
+const CHORD={A:[9,1,4],E:[4,8,11],D:[2,6,9],'F#m':[6,9,1],Bm:[11,2,6],A7:[9,1,4,7]};
+
+const V3=[['Сла','_','ва,'],['сла','ва','ге'],['ро','ям','бой'],['цам,',''],['Ро','ди','ны'],['на','шей','от'],['важ','ным','сы'],['нам.','Кто','_'],['кровь','за','От'],['чиз','ну','сво'],['ю','про'],['льёт,','То'],['го','_','ни','ког'],['да','_','не','за'],['бу','дет','на'],['род.','']];
+const midi=s=>{const m=/([A-G])(#?)(\d)/.exec(s);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)};
+const ANC={"up.mp3": [[[0, 1.249], [2, 1.867], [3, 2.147], [4, 2.466], [6, 3.055], [7, 3.364], [8, 3.663], [10, 4.297], [11, 4.596], [12, 4.871], [16, 6.108], [18, 6.701], [19, 6.966], [20, 7.255], [22, 7.869], [23, 8.173], [24, 8.467], [26, 9.091], [27, 9.37], [28, 9.655], [30, 10.268], [31, 10.573], [32, 10.882], [34, 11.5], [35, 11.755], [36, 12.059], [38, 12.643], [39, 12.967], [40, 13.266], [42, 13.845], [44, 14.454], [47, 15.322], [48, 15.676], [49, 16.03], [50, 16.34], [51, 16.644], [52, 16.948], [53, 17.222], [54, 17.532], [55, 17.836], [56, 18.061], [58, 18.644], [59, 18.983], [60, 19.313], [64, 20.526]], [[0, 21.992], [2, 22.54], [3, 22.805], [4, 23.099], [6, 23.668], [7, 23.957], [8, 24.247], [10, 24.85], [11, 25.125], [12, 25.409], [16, 26.621], [18, 27.22], [19, 27.499], [20, 27.798], [22, 28.392], [23, 28.676], [24, 28.986], [26, 29.574], [27, 29.869], [28, 30.168], [30, 30.752], [31, 31.051], [32, 31.325], [34, 31.944], [35, 32.263], [36, 32.563], [38, 33.151], [39, 33.436], [40, 33.75], [42, 34.324], [44, 34.922], [47, 35.885], [48, 36.204], [49, 36.509], [50, 36.818], [51, 37.142], [52, 37.397], [53, 37.676], [54, 37.985], [55, 38.305], [56, 38.609], [58, 39.203], [59, 39.512], [60, 39.836], [64, 41.033]]], "low.mp3": [[[0, 0.515], [2, 1.134], [3, 1.468], [4, 1.753], [6, 2.351], [7, 2.661], [8, 2.97], [10, 3.593], [12, 4.217], [16, 5.489], [18, 6.128], [19, 6.422], [20, 6.731], [22, 7.305], [23, 7.589], [24, 7.899], [26, 8.492], [27, 8.782], [28, 9.136], [30, 9.73], [32, 10.348], [34, 10.967], [35, 11.251], [36, 11.56], [38, 12.154], [39, 12.463], [40, 12.773], [42, 13.391], [44, 13.99], [47, 14.933], [48, 15.297], [50, 15.93], [51, 16.24], [52, 16.529], [54, 17.098], [55, 17.387], [56, 17.701], [58, 18.335], [59, 18.644], [60, 18.954], [64, 20.187]], [[0, 20.186], [2, 20.784], [3, 21.094], [4, 21.403], [6, 22.027], [7, 22.261], [8, 22.57], [10, 23.189], [12, 23.808], [16, 25.095], [18, 25.723], [19, 26.013], [20, 26.322], [22, 26.935], [23, 27.185], [24, 27.499], [26, 28.063], [27, 28.352], [28, 28.661], [30, 29.265], [32, 29.874], [34, 30.467], [35, 30.777], [36, 31.041], [38, 31.64], [39, 31.924], [40, 32.233], [42, 32.827], [44, 33.406], [47, 34.319], [48, 34.683], [50, 35.301], [51, 35.586], [52, 35.9], [54, 36.469], [55, 36.758], [56, 37.077], [58, 37.686], [59, 37.95], [60, 38.245], [64, 39.452]]], "bass.mp3": [[[0, 0.66], [2, 1.284], [3, 1.578], [4, 1.857], [6, 2.411], [7, 2.72], [8, 3.03], [10, 3.663], [12, 4.262], [16, 5.524], [18, 6.168], [19, 6.472], [20, 6.776], [22, 7.385], [23, 7.684], [24, 7.993], [26, 8.562], [27, 8.852], [28, 9.171], [30, 9.774], [32, 10.373], [34, 10.967], [35, 11.256], [36, 11.565], [38, 12.159], [39, 12.448], [40, 12.748], [42, 13.351], [44, 13.925], [47, 14.823], [48, 15.187], [50, 15.781], [51, 16.09], [52, 16.394], [54, 17.008], [55, 17.272], [56, 17.592], [58, 18.16], [59, 18.47], [60, 18.784], [64, 19.997]], [[0, 20.051], [2, 20.655], [3, 20.924], [4, 21.228], [6, 21.827], [7, 22.136], [8, 22.456], [10, 23.059], [12, 23.653], [16, 24.87], [18, 25.474], [19, 25.753], [20, 26.062], [22, 26.656], [23, 26.965], [24, 27.275], [26, 27.823], [27, 28.113], [28, 28.422], [30, 29.026], [32, 29.634], [34, 30.263], [35, 30.567], [36, 30.876], [38, 31.49], [39, 31.774], [40, 32.084], [42, 32.677], [44, 33.251], [47, 34.159], [48, 34.483], [50, 35.122], [51, 35.421], [52, 35.735], [54, 36.319], [55, 36.608], [56, 36.903], [58, 37.531], [59, 37.841], [60, 38.13], [64, 39.343]]]};
+const PARTS=[
+{n:'Девушки (сопрано и альты)',src:'up.mp3',line:0,oct:0},
+{n:'Тенора',src:'low.mp3',line:1,oct:0},
+{n:'Басы',src:'bass.mp3',line:1,oct:-12}];
+// time maps
+function tOf(i,vi,b){const a=ANC[PARTS[i].src][vi];if(b<=a[0][0])return a[0][1]+(b-a[0][0])*.3;
+  for(let k=1;k<a.length;k++)if(b<=a[k][0]){const [b0,t0]=a[k-1],[b1,t1]=a[k];return t0+(b-b0)/(b1-b0)*(t1-t0)}
+  const L=a[a.length-1];return L[1]+(b-L[0])*.3}
+function bOf(i,vi,t){const a=ANC[PARTS[i].src][vi];if(t<=a[0][1])return a[0][0]+(t-a[0][1])/.3;
+  for(let k=1;k<a.length;k++)if(t<=a[k][1]){const [b0,t0]=a[k-1],[b1,t1]=a[k];return b0+(t-t0)/(t1-t0)*(b1-b0)}
+  const L=a[a.length-1];return L[0]+(t-L[1])/.3}
+const VLINES=[[0,8],[8,16],[16,24],[24,30],[30,39],[39,47],[47,55],[55,64]];
+const CLINES=[[0,8],[8,16],[16,27]];
+// «Ура» x4: moments in the chords recording (seconds, normal speed)
+const URA_T=[['Ура!',1.25,5.45],['Ура!',5.5,8.95],['Ура!',9.0,11.7],['У',11.75,12.45],['ра!',12.5,16.2]];const U0=1.1,UB=.3033;
+const CARDS=[
+{k:'Фраза 1',parts:[['v1',0,16]],short:1},{k:'Фраза 2',parts:[['v1',16,30]],short:1},{k:'Фразы 1 и 2 вместе',parts:[['v1',0,30]],short:1},
+{k:'Фраза 3',parts:[['v1',30,47]],short:1},{k:'Фраза 4',parts:[['v1',47,64]],short:1},{k:'Фразы 3 и 4 вместе',parts:[['v1',30,64]],short:1},
+{k:'Весь первый куплет',parts:[['v1',0,64]]},{k:'Второй куплет: те же ноты, новые слова',parts:[['v2',0,64]]},
+{k:'Третий куплет: «Слава, слава, героям-бойцам»',parts:[['v3',0,64]]},
+{k:'Концовка: «Славься, славься, наш народ!»',parts:[['c',0,27]],synth:1,short:1},
+{k:'Концовка: «Ура! Ура! Ура! Ура!»',parts:[['u',0,1]],ura:1},
+{k:'Вся песня: 4 куплета и концовка',parts:[['v1',0,64],['v2',0,64],['v3',0,64],['v1',0,64],['c',0,27],['u',0,1]]}];
+const MODES={
+listen:{t:'Слушать',btn:'▶ Слушать',h:'Звучит только ваша партия. Слушайте, пока мелодия не начнёт звучать в голове.'},
+echo:{t:'Эхо',btn:'▶ Повторять за мной',h:'Учимся с подсказкой: звучит кусочек вашей партии, потом пауза такой же длины — повторите его голосом. И так кусочек за кусочком.'},
+together:{t:'С хором',btn:'▶ Петь с хором',h:'Звучат все три партии, ваша громче. Пойте вместе с ней.'},
+without:{t:'Без своей партии',btn:'▶ Петь без своей партии',h:'Звучат две другие партии, а вашей нет — как на сцене. Держите свою.'},
+alone:{t:'A cappella',btn:'▶ Петь a cappella',h:'Как на концерте: прозвучит первая нота и отсчёт, и вы поёте весь фрагмент без музыки и без остановок. Сразу после этого он прозвучит правильно — сравните на слух, особенно последнюю ноту: если она не совпала, вы «уехали». Чтобы проверить точно, запишите себя и нажмите «Проверить попадание».'}};
+const modesOf=c=>c.ura?['listen','alone']:c.synth?['listen','echo','alone']:c.short?['listen','echo','together','without','alone']:['listen','together','without','alone'];
+
+const KEY='slavsya-cards-v3';
+let S={voice:0,speed:'slow',card:0,mode:'listen',done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!(S.voice>=0&&S.voice<3))S.voice=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const SP=()=>S.speed==='slow'?.8:1;
+
+function full(kind){ // notes of whole verse or coda, beats from 0
+  const coda=kind==='c',vi=kind==='v2'?1:0,v3=kind==='v3';const src=coda?CODA:VERSE,H=coda?CH:VH;
+  const V=[[],[]],chords=[];let b=0;
+  for(let m=0;m<src.length;m++){H[m].split(' ').forEach((ch,i)=>chords.push({t:b+i,c:ch}));
+    src[m].forEach((it,ii)=>{const syl=coda?it[3]:v3?V3[m][ii]:it[3+vi];
+      for(let w=0;w<2;w++){if(it[w]==null)continue;const p=midi(it[w]),arr=V[w],pr=arr[arr.length-1];
+        if(syl==='_'&&pr&&pr.p===p&&Math.abs(pr.t+pr.d-b)<1e-6)pr.d+=it[2];else arr.push({t:b,d:it[2],p,s:syl==='_'?'':syl})}
+      b+=it[2]})}
+  return {V,chords}}
+function build(c){
+  const V=[[],[]],chords=[],lines=[],segs=[];let off=0;
+  for(const [kind,a0,z0] of c.parts){
+    if(kind==='u'){const ub=t=>(t-URA_T[0][1])/UB;const len=ub(16.2);
+      URA_T.forEach(([sy,t,e])=>{for(let w=0;w<2;w++)V[w].push({t:off+ub(t),d:(e-t)/UB,p:69,s:sy,src:'u'})});
+      lines.push({kind,a:0,z:ub(9.0),off},{kind,a:ub(9.0),z:len,off:off+ub(9.0)});off+=len;continue}
+    const a=a0,z=z0;const F=full(kind),sh=off-a;
+    for(let w=0;w<2;w++)F.V[w].forEach(n=>{if(n.t>=a&&n.t<z)V[w].push({...n,t:n.t+sh,src:kind,vb:n.t})});
+    F.chords.forEach(ch=>{if(ch.t>=a&&ch.t<z)chords.push({...ch,t:ch.t+sh})});
+    (kind==='c'?CLINES:VLINES).forEach(([x,y])=>{const xa=Math.max(x,a),yz=Math.min(y,z);if(yz>xa)lines.push({kind,a:xa,z:yz,off:off+xa-a})});
+    off+=z-a}
+  return {V,chords,lines,len:off}}
+let SONG,MY=[];
+const myLine=()=>SONG.V[PARTS[S.voice].line].map(n=>({...n,p:n.p+PARTS[S.voice].oct}));
+
+// ---------- render ----------
+const dk=m=>S.card+'|'+S.voice+'|'+m;
+const isDone=i=>modesOf(CARDS[i]).every(m=>S.done[i+'|'+S.voice+'|'+m]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+  const c=CARDS[S.card];SONG=build(c);MY=myLine();const ms=modesOf(c);if(!ms.includes(S.mode))S.mode='listen';
+  $('pVoice').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===S.voice)));
+  $('pSpeed').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.speed)));
+  $('dots').innerHTML=CARDS.map((x,i)=>`<button class="${isDone(i)?'done':''} ${i===S.card?'cur':''}" data-i="${i}" aria-label="${esc(x.k)}">${i+1}</button>`).join('');
+  $('dots').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i,'listen'));
+  $('kicker').textContent=`Карточка ${S.card+1} из ${CARDS.length} · ${PARTS[S.voice].n}`;
+  $('title').textContent=c.k;
+  $('modes').innerHTML=ms.map((m,i)=>`<button data-m="${m}" aria-pressed="${m===S.mode}" class="${S.done[dk(m)]?'ok':''}">${i+1}. ${MODES[m].t}</button>`).join('');
+  $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{stop();S.mode=b.dataset.m;save();render()});
+  $('hint').textContent=c.ura&&S.mode==='listen'?'Звучат финальные аккорды всех партий: четыре «Ура».':MODES[S.mode].h;
+  $('play').textContent=MODES[S.mode].btn;
+  showNote();
+  const last=S.card===CARDS.length-1&&S.mode===ms[ms.length-1];$('next').textContent=last?'Готово ✓':'Получилось →';
+  stairs();$('you').textContent='';$('ckOut').innerHTML='';
+}
+function stairs(){
+  const ps=MY.map(n=>n.p),lo=Math.min(...ps),hi=Math.max(...ps);const step=Math.min(7,70/Math.max(1,hi-lo));
+  $('stairs').innerHTML=SONG.lines.map((L,li)=>`<div class="ln" data-l="${li}">${MY.map((n,i)=>n.t>=L.off&&n.t<L.off+L.z-L.a?
+    `<button class="sy ${n.s?'':'mel'}" data-i="${i}" style="margin-bottom:${Math.round((n.p-lo)*step)}px;flex:${n.d} 1 0"><span>${n.s?esc(n.s):'~'}</span><i></i></button>`:'').join('')}</div>`).join('');
+  $('stairs').querySelectorAll('.sy').forEach(b=>b.onclick=()=>{if(playing)return;tapNote(+b.dataset.i)});
+}
+let lastOn=-1;
+function mark(i){const els=$('stairs').querySelectorAll('.sy');
+  els.forEach(e=>{const k=+e.dataset.i;e.classList.toggle('on',k===i);e.classList.toggle('past',i>=0&&k<i)});
+  if(i>=0&&i!==lastOn){const el=$('stairs').querySelector(`.sy[data-i="${i}"]`);const ln=el?.closest('.ln');
+    $('stairs').querySelectorAll('.ln').forEach(l=>l.classList.toggle('dim',SONG.lines.length>2&&l!==ln));
+    if(ln&&SONG.lines.length>4)ln.scrollIntoView({block:'center',behavior:'smooth'})}
+  lastOn=i}
+function clearMarks(){lastOn=-1;$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.remove('on','past'));$('stairs').querySelectorAll('.ln').forEach(l=>l.classList.remove('dim'))}
+const noteAt=b=>MY.findIndex(n=>b>=n.t-.02&&b<n.t+n.d-.02);
+
+// ---------- audio (decoded buffers, one clock) ----------
+let ctx,master,unlocked=false;const BUF={};
+const FILES=['up','low','bass','ura'];
+function ac(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.95;master.connect(ctx.destination);loadAll()}return ctx}
+function loadAll(){for(const f of FILES)for(const v of ['','_s'])fetch(f+v+'.mp3').then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no))).then(bf=>{BUF[f+v]=bf;ready()}).catch(()=>{})}
+function ready(){const n=Object.keys(BUF).length;$('recnote').dataset.load=n<8?'Загружаю записи… '+n+'/8':'';showNote()}
+function showNote(){const c=CARDS[S.card];$('recnote').textContent=($('recnote').dataset.load||'')||(c.synth?'Здесь звучит синтезатор.':'')}
+function unlock(){ac();if(ctx.state==='suspended')ctx.resume();if(unlocked)return;unlocked=true;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{const k=new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAACAgICA');k.loop=true;k.setAttribute('playsinline','');k.volume=.01;k.play().catch(()=>{})}catch(e){}}
+const fileOf=i=>PARTS[i].src.replace('.mp3','');
+const sfx=()=>S.speed==='slow'?'_s':'';
+let srcs=[];
+function playBuf(name,when,off,dur,vol,fi=.025){const bf=BUF[name];if(!bf||vol<=0)return false;
+  const sn=ctx.createBufferSource(),g=ctx.createGain();sn.buffer=bf;sn.connect(g);g.connect(master);
+  off=Math.max(0,off);g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+fi);
+  if(dur!=null){g.gain.setValueAtTime(vol,when+Math.max(.03,dur-.06));g.gain.linearRampToValueAtTime(0,when+dur);sn.start(when,off,dur+.02)}else sn.start(when,off);
+  srcs.push(sn);return true}
+function killAll(){const now=ctx?ctx.currentTime:0;srcs.forEach(x=>{try{x.stop(now+.01)}catch(e){}});srcs=[];nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[]}
+const hz=m=>440*2**((m-69)/12);let nodes=[];
+function key(m,t,dur,vol){const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain();o.type='triangle';o.frequency.value=hz(m);o2.frequency.value=hz(m)*2;g2.gain.value=.25;
+  o2.connect(g2);g2.connect(g);o.connect(g);g.connect(master);const e=t+Math.min(dur,1.6)+.25;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(vol*.35,t+.3);g.gain.exponentialRampToValueAtTime(.0008,e);
+  o.start(t);o2.start(t);o.stop(e);o2.stop(e);nodes.push(o,o2)}
+function tick(t,a){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=a?1500:1050;o.connect(g);g.connect(master);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.start(t);o.stop(t+.06);nodes.push(o)}
+const viOf=k=>k==='v2'||k==='v3'?1:0;
+const lat=()=>ctx?(ctx.outputLatency||ctx.baseLatency||0):0;
+let tapT=0;
+function tapNote(k){unlock();killAll();const n=MY[k];mark(k);clearTimeout(tapT);const sp=SP(),now=ctx.currentTime+.03;
+  if(n.src!=='c'){const vi=viOf(n.src),t0=tOf(S.voice,vi,n.vb)/sp,t1=tOf(S.voice,vi,n.vb+n.d)/sp,d=Math.max(.45,t1-t0);
+    if(!playBuf(fileOf(S.voice)+sfx(),now,t0-.03,d,1))key(n.p,now,1.2,.4);tapT=setTimeout(()=>mark(-1),d*1000+100)}
+  else if(n.src==='u'){const u=URA_T.find(x=>x[0]===n.s&&Math.abs((x[1]-URA_T[0][1])/UB-(n.t-MY.find(q=>q.src==='u').t))<.5)||URA_T[0];const d=Math.min(2.5,u[2]-u[1])/sp;playBuf('ura'+sfx(),now,(u[1]-.05)/sp,d,1);tapT=setTimeout(()=>mark(-1),d*1000)}
+  else{key(n.p,now,1.2,.4);tapT=setTimeout(()=>mark(-1),900)}}
+
+
+// ---------- pitch check ----------
+function yin(buf,sr){const N=buf.length,W=N>>1;let e=0;for(let i=0;i<N;i++)e+=buf[i]*buf[i];if(Math.sqrt(e/N)<.01)return null;
+  const minT=Math.floor(sr/1100),maxT=Math.min(W-2,Math.floor(sr/65));const d=new Float32Array(maxT+2);
+  for(let t=1;t<=maxT+1;t++){let q=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];q+=x*x}d[t]=q}
+  let run=0;d[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
+  let tau=-1;for(let t=minT;t<=maxT;t++){if(d[t]<.15){while(t+1<=maxT&&d[t+1]<d[t])t++;tau=t;break}}
+  if(tau<0){let mi=1e9;for(let t=minT;t<=maxT;t++)if(d[t]<mi){mi=d[t];tau=t}if(mi>.3)return null}
+  const a=d[tau-1],b=d[tau],c=d[tau+1],den=2*(2*b-c-a);const tt=den?tau+(c-a)/den:tau;return 69+12*Math.log2(sr/tt/440)}
+function down(src,k){const n=Math.floor(src.length/k),o=new Float32Array(n);for(let i=0;i<n;i++){let q=0;for(let j=0;j<k;j++)q+=src[i*k+j];o[i]=q/k}return o}
+const f12=x=>((x+6)%12+12)%12-6;
+const med=a=>{const q=[...a].sort((x,y)=>x-y);return q[q.length>>1]};
+function segment(fr){// fr: array of midi|null every 20ms -> [{p,n}]
+  const sm=fr.map((v,i)=>{if(v==null)return null;const w=fr.slice(Math.max(0,i-2),i+3).filter(x=>x!=null);return w.length>=3?med(w):null});
+  const out=[];let cur=[],gap=0;
+  const flush=()=>{if(cur.length>=5)out.push({p:med(cur),n:cur.length});cur=[]};
+  for(const v of sm){if(v==null){if(++gap>2)flush();continue}gap=0;if(cur.length&&Math.abs(v-med(cur.slice(-8)))>.7)flush();cur.push(v)}
+  flush();return out}
+function align(T,G,shift){// T target pitches, G sung segments
+  const n=T.length,m=G.length,INF=1e9;const c=(i,j)=>Math.min(3,Math.abs(f12(G[j].p-T[i]-shift)));
+  const D=Array.from({length:n+1},()=>new Float64Array(m+1).fill(INF)),B=Array.from({length:n+1},()=>new Int8Array(m+1));
+  D[0][0]=0;for(let j=1;j<=m;j++){D[0][j]=D[0][j-1]+.6;B[0][j]=3}for(let i=1;i<=n;i++){D[i][0]=D[i-1][0]+1.5;B[i][0]=2}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const k=c(i-1,j-1);let best=D[i-1][j-1]+k,bb=1;
+    if(D[i-1][j]+1.5<best){best=D[i-1][j]+1.5;bb=2}
+    if(D[i][j-1]+.6<best){best=D[i][j-1]+.6;bb=3}
+    if(D[i][j-1]+k*.8+.05<best&&B[i][j-1]!==3&&B[i][j-1]!==0){best=D[i][j-1]+k*.8+.05;bb=4}
+    if(i>1&&Math.abs(T[i-1]-T[i-2])<.5&&B[i-1][j]===1||i>1&&Math.abs(T[i-1]-T[i-2])<.5&&B[i-1][j]===5){if(D[i-1][j]+k<best){best=D[i-1][j]+k;bb=5}}
+    D[i][j]=best;B[i][j]=bb}
+  const match=Array.from({length:n},()=>[]);let i=n,j=m;
+  while(i>0||j>0){const b=B[i][j];if(i>0&&j>0&&(b===1||b===4||b===5))match[i-1].push(j-1);
+    if(b===1){i--;j--}else if(b===2)i--;else if(b===3||b===4)j--;else if(b===5)i--;else{if(i>0)i--;else j--}}
+  return match}
+function evaluate(fr){
+  const G=segment(fr);const T=MY.map(n=>n.p);
+  if(G.length<Math.max(3,T.length*.3))return null;
+  let M=align(T,G,0);const devs=[];M.forEach((js,i)=>js.forEach(j=>devs.push(f12(G[j].p-T[i]))));
+  const shift=devs.length?med(devs):0;const useShift=Math.abs(shift)>=.4&&Math.abs(shift)<2.5;
+  if(useShift)M=align(T,G,shift);
+  const res=MY.map((nt,i)=>{const js=M[i];if(!js.length)return {st:'miss'};
+    const w=js.reduce((a,j)=>a+G[j].n,0),d=js.reduce((a,j)=>a+f12(G[j].p-T[i]-(useShift?shift:0))*G[j].n,0)/w;
+    const a=Math.abs(d);return {st:a<=.5?'ok':a<=1?'close':'bad',d}});
+  const absd=MY.map((nt,i)=>M[i].length?f12(med(M[i].map(j=>G[j].p))-T[i]):null).filter(x=>x!=null);
+  let drift=null;if(absd.length>=6){const k=Math.max(2,Math.floor(absd.length/3));drift=med(absd.slice(-k))-med(absd.slice(0,k))}
+  return {res,shift:useShift?shift:0,drift}}
+function showCheck(r){
+  const els=$('stairs').querySelectorAll('.sy');els.forEach(e=>e.classList.remove('ok','close','bad','miss'));
+  if(!r){$('ckOut').innerHTML='<p>Голос почти не слышно. Пойте громче или ближе к телефону.</p>';return}
+  r.res.forEach((x,i)=>{const e=$('stairs').querySelector(`.sy[data-i="${i}"]`);if(e)e.classList.add(x.st)});
+  const cnt=k=>r.res.filter(x=>x.st===k).length,tot=r.res.length;
+  const bad=r.res.map((x,i)=>({...x,n:MY[i]})).filter(x=>x.st==='bad'||x.st==='close').sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,4);
+  const semi=d=>{const a=Math.abs(d);return a<.35?'чуть-чуть':a<.75?'почти на полтона':a<1.5?'на полтона':a<2.5?'на тон':'на '+Math.round(a)+' полутона'};
+  $('ckOut').innerHTML=`<b>${cnt('ok')} из ${tot}</b> нот точно
+  <div class="lg"><span style="color:#1f9d63">● точно ${cnt('ok')}</span><span style="color:#c98a00">● почти ${cnt('close')}</span><span style="color:var(--acc)">● мимо ${cnt('bad')}</span><span style="opacity:.6">● не слышно ${cnt('miss')}</span></div>
+  ${bad.length?'<ul>'+bad.map(x=>`<li>«${esc((x.n.s||'~').replace(/[,.!]/g,''))}»: ${x.d<0?'ниже':'выше'} ${semi(x.d)}</li>`).join('')+'</ul>':''}
+  ${r.shift?`<p>Весь фрагмент ${r.shift<0?'ниже':'выше'} нужного ${semi(r.shift)}. Мелодия оценена с учётом этого сдвига.</p>`:''}
+  ${S.mode==='alone'&&r.drift!=null&&Math.abs(r.drift)>=.3?`<p>К концу тон ${r.drift<0?'опустился':'поднялся'} ${semi(r.drift)}.</p>`:''}`}
+let mic=null,micBuf=null,FR=[],micState='unknown';
+$('ckBtn').onclick=async()=>{
+  if(mic){$('ckMsg').textContent='Микрофон включён. Нажмите «Петь…» и пойте, лучше в наушниках.';return}
+  try{ac();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+    const sn=ctx.createMediaStreamSource(st);mic=ctx.createAnalyser();mic.fftSize=4096;sn.connect(mic);micBuf=new Float32Array(mic.fftSize);
+    $('ckBtn').textContent='🎤 Микрофон включён';$('ckMsg').textContent='Нажмите «Петь…» и пойте, лучше в наушниках. После фрагмента покажу результат.';$('ckFileL').hidden=true}
+  catch(e){$('ckFileL').hidden=false;$('ckMsg').textContent='Здесь микрофон недоступен. Запишите, как поёте этот фрагмент, на видео или диктофон и загрузите файл.'}};
+$('ckFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ckMsg').textContent='Анализирую…';$('ckOut').innerHTML='';
+  try{ac();const ab=await f.arrayBuffer();const bf=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));
+    const ch=bf.getChannelData(0),k=Math.max(1,Math.round(bf.sampleRate/11025)),sr=bf.sampleRate/k,x=down(ch,k),hop=Math.round(sr*.02),N=1024,fr=[];
+    for(let i=0;i+N<x.length;i+=hop){fr.push(yin(x.subarray(i,i+N),sr));if(fr.length%400===0)await new Promise(r=>setTimeout(r,0))}
+    showCheck(evaluate(fr));$('ckMsg').textContent=''}
+  catch(err){$('ckMsg').textContent='Не получилось прочитать файл. Попробуйте запись с диктофона (m4a) или видео.'}
+  e.target.value=''};
+function micTick(){if(!mic||!playing||!cur)return;const k=cur.k;const sing=(S.mode==='alone'&&(k==='gap'||k==='ugap'))||(S.mode==='echo'&&k==='gap'&&cur.you)||((S.mode==='together'||S.mode==='without')&&(k==='rec'||k==='synth'||k==='ura'));
+  if(!sing)return;const now=ctx.currentTime;if(micTick.t&&now-micTick.t<.019)return;micTick.t=now;
+  mic.getFloatTimeDomainData(micBuf);const kk=Math.max(1,Math.round(ctx.sampleRate/11025));FR.push(yin(down(micBuf,kk).subarray(0,1024),ctx.sampleRate/kk))}
+
+// ---------- step machine ----------
+function steps(){
+  const c=CARDS[S.card],m=S.mode,me=S.voice,out=[];
+  const vols=m==='together'?PARTS.map((_,i)=>i===me?1:.5):m==='without'?PARTS.map((_,i)=>i===me?0:1):PARTS.map((_,i)=>i===me?1:0);
+  const ref=[];if(m==='alone')out.push({k:'tone',n:MY[0]},{k:'wait',s:.5});
+  out.push({k:'count'});
+  const groups=[];
+  for(const L of SONG.lines){const g=groups[groups.length-1];if(m!=='echo'&&g&&g.kind===L.kind&&g.z===L.a&&L.kind!=='u')g.z=L.z;else if(L.kind==='u'&&g&&g.kind==='u')g.z=L.z;else groups.push({...L})}
+  for(const L of groups){
+    if(L.kind==='u'){if(m==='alone'){out.push({k:'ugap',L,you:1});ref.push({k:'ura',L,ref:1})}else out.push({k:'ura',L});continue}
+    if(L.kind==='c'){
+      if(m==='alone'){out.push({k:'gap',L,you:1});ref.push({k:'synth',L,mel:1,ref:1})}
+      else{out.push({k:'synth',L,acc:m==='together'||m==='without',mel:m!=='without'});if(m==='echo')out.push({k:'gap',L,you:1})}
+      continue}
+    if(m==='alone'){out.push({k:'gap',L,you:1});ref.push({k:'rec',L,vols:PARTS.map((_,i)=>i===me?1:0),ref:1});continue}
+    out.push({k:'rec',L,vols});if(m==='echo')out.push({k:'gap',L,you:1})}
+  if(m==='alone')out.push({k:'wait',s:.8,refmsg:1},...ref);
+  return out}
+
+let playing=false,raf=0,Q=[],cur=null,st=0;
+function stop(){playing=false;cancelAnimationFrame(raf);if(ctx)killAll();cur=null;
+  $('play').textContent=MODES[S.mode].btn;$('you').textContent='';clearMarks()}
+function play(){unlock();stop();
+  if(Object.keys(BUF).length<8&&!CARDS[S.card].synth){$('you').textContent='Записи ещё загружаются, секунду…';setTimeout(()=>{if(Object.keys(BUF).length>=8)play();else $('you').textContent='Записи не загрузились. Проверьте интернет и нажмите ещё раз.'},1500);return}
+  Q=steps();playing=true;FR=[];$('ckOut').innerHTML='';$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.remove('ok','close','bad','miss'));$('play').textContent='■ Стоп';st=ctx.currentTime+.08;next();frame()}
+// each step gets absolute start st (sec, ctx clock) and duration dur; scheduled right away
+function next(){cur=Q.shift()||null;
+  if(!cur){playing=false;$('play').textContent='↻ Ещё раз';clearMarks();if(mic&&FR.length>20&&S.mode!=='listen')showCheck(evaluate(FR));$('you').textContent=S.mode==='alone'?'Всё совпадало? Если да — жмите «Получилось». Если нет — ещё раз.':'';return}
+  const sp=SP(),me=S.voice,s=cur;s.at=st;
+  if(s.k==='count'){const L=s.L||SONG.lines[0],n=s.n||4;const bt=L.kind==='c'||L.kind==='u'?.3033/sp:(tOf(me,viOf(L.kind),L.a+4)-tOf(me,viOf(L.kind),L.a))/4/sp;s.beat=bt;
+    for(let i=0;i<n;i++)tick(st+i*bt,i===0);s.dur=n*bt-.04}
+  else if(s.k==='wait')s.dur=s.s;
+  else if(s.k==='tone'){const n=s.n;
+    if(n.src!=='c'){const vi=viOf(n.src),t0=tOf(me,vi,n.vb)/sp,t1=tOf(me,vi,n.vb+n.d)/sp;s.dur=Math.max(1,t1-t0)+.1;playBuf(fileOf(me)+sfx(),st,t0-.03,s.dur,1)}
+    else{key(n.p,st,1.4,.4);s.dur=1.5}}
+  else if(s.k==='rec'){const vi=viOf(s.L.kind);s.vi=vi;const t0=tOf(me,vi,s.L.a)/sp,t1=tOf(me,vi,s.L.z)/sp;s.t0=t0;s.dur=t1-t0-.03;
+    PARTS.forEach((p,i)=>{if(!s.vols[i])return;const name=fileOf(i)+sfx();
+      if(i===me){playBuf(name,st,t0-.04,t1-t0+.01,s.vols[i]);return}
+      // other parts: note by note, placed on my part's timeline
+      const ks=[s.L.a,...ANC[PARTS[i].src][vi].map(x=>x[0]).filter(b=>b>s.L.a&&b<s.L.z),s.L.z];
+      for(let k=0;k<ks.length-1;k++){const b0=ks[k],b1=ks[k+1];
+        const o0=tOf(i,vi,b0)/sp,o1=tOf(i,vi,b1)/sp,w0=tOf(me,vi,b0)/sp-t0,w1=tOf(me,vi,b1)/sp-t0;
+        const last=k===ks.length-2,tail=last?-.03:Math.min(.4,Math.max(.06,(w1-w0)-(o1-o0)+.06));
+        playBuf(name,st+w0-(k?0.004:.04),o0-(k?0.004:.04),(o1-o0)+tail+(k?0:.04),s.vols[i],k?.006:.025)}});
+    if(s.vols[me]===0){/*highlight still follows my timeline*/}}
+  else if(s.k==='gap'){const L=s.L;if(L.kind==='c')s.dur=(L.z-L.a)*.3033/sp;else{const vi=viOf(L.kind);s.vi=vi;s.t0=tOf(me,vi,L.a)/sp;s.dur=tOf(me,vi,L.z)/sp-s.t0}}
+  else if(s.k==='synth'){const L=s.L,tb=.3033/sp;s.dur=(L.z-L.a)*tb;
+    for(const n of MY)if(n.t>=L.off&&n.t<L.off+L.z-L.a&&s.mel)key(n.p,st+(n.t-L.off)*tb,n.d*tb,.36);
+    if(s.acc)for(const c of SONG.chords)if(c.t>=L.off&&c.t<L.off+L.z-L.a){const pcs=CHORD[c.c];key(40+((pcs[0]-4+12)%12),st+(c.t-L.off)*tb,tb,.22);pcs.forEach(pc=>{let mm=55;while(mm%12!==pc)mm++;key(mm,st+(c.t-L.off)*tb,tb,.09)})}}
+  else if(s.k==='ura'){s.dur=(16.2-U0)/sp;playBuf('ura'+sfx(),st,U0/sp,s.dur,1)}
+  else if(s.k==='ugap'){s.dur=(16.2-U0)/sp}
+  st+=s.dur;
+}
+function frame(){
+  if(!playing)return;const now=ctx.currentTime-lat(),sp=SP(),s=cur,me=S.voice;
+  if(s&&ctx.currentTime>=s.at+s.dur-.02){next();if(!playing)return}
+  const c=cur;
+  if(mic)micTick();
+  if(c&&now>=c.at){const el=now-c.at;
+    if(c.k==='rec'||(c.k==='gap'&&c.L.kind!=='c'&&c.L.kind!=='u')){const b=bOf(me,c.vi,(c.t0+el)*sp);mark(noteAt(c.L.off+b-c.L.a));
+      $('you').textContent=c.k==='gap'&&c.you?(S.mode==='alone'?'Пойте':'Ваша очередь — повторите'):c.ref?'Сверка: так звучит правильно':S.mode==='echo'?'Слушайте':''}
+    else if(c.k==='ura'||c.k==='ugap'){const tn=U0+el*sp,b=(tn-URA_T[0][1])/UB;const i=MY.findIndex(n=>n.src==='u'&&b>=n.t-MY.find(q=>q.src==='u').t-.01&&b<n.t-MY.find(q=>q.src==='u').t+n.d);mark(i);$('you').textContent=c.you?'Пойте':c.ref?'Сверка: так звучит правильно':''}
+    else if(c.k==='gap'||c.k==='synth'){const L=c.L;const b=L.a+Math.min(1,el/c.dur)*(L.z-L.a);mark(noteAt(L.off+b-L.a));$('you').textContent=c.you?(S.mode==='alone'?'Пойте':'Ваша очередь — повторите'):c.ref?'Сверка: так звучит правильно':''}
+    else if(c.k==='count'){mark(-1);$('you').textContent=(c.n?'Ваша очередь через ':'Вступаем через ')+Math.max(1,(c.n||4)-Math.floor(el/c.beat))}
+    else if(c.k==='wait'&&c.refmsg){mark(-1);$('you').textContent='А теперь — как должно звучать'}
+    else if(c.k==='tone'){mark(c.end?MY.length-1:0);$('you').textContent=c.end?'Ваша последняя нота должна звучать так':'Запомните первую ноту…'}}
+  raf=requestAnimationFrame(frame)}
+$('play').onclick=()=>playing?stop():play();
+document.addEventListener('pointerdown',()=>{ac()},{once:true,capture:true});try{ac()}catch(e){}
+
+function go(card,mode){stop();S.card=Math.max(0,Math.min(CARDS.length-1,card));S.mode=mode;save();render();window.scrollTo({top:0,behavior:'smooth'})}
+$('next').onclick=()=>{S.done[dk(S.mode)]=1;const ms=modesOf(CARDS[S.card]);const i=ms.indexOf(S.mode);
+  if(i<ms.length-1)go(S.card,ms[i+1]);else if(S.card<CARDS.length-1)go(S.card+1,'listen');else{save();render();$('you').textContent='Вся песня пройдена. Браво!'}};
+$('back').onclick=()=>{const ms=modesOf(CARDS[S.card]);const i=ms.indexOf(S.mode);if(i>0)go(S.card,ms[i-1]);else if(S.card>0){const p=modesOf(CARDS[S.card-1]);go(S.card-1,p[p.length-1])}};
+$('pVoice').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();S.voice=+b.dataset.v;save();render()};
+$('pSpeed').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();S.speed=b.dataset.v;save();render()};
+render();
+}
+</script>
+</body>
+</html>
