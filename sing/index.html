@@ -96,7 +96,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <div class="you" id="you"></div>
 <div class="stairs" id="stairs"></div>
 <div class="check"><div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
-<label class="ckb" id="ckFileL" hidden>Загрузить запись<input type="file" id="ckFile" accept="audio/*,video/*"></label></div>
+</div>
 <p id="ckMsg"></p><div id="ckOut"></div></div>
 </div>
 
@@ -383,12 +383,11 @@ let mic=null,micStream=null,micSrc=null,micBuf=null,FR=[],micState='unknown';
 function micOff(){try{micStream.getTracks().forEach(t=>t.stop())}catch(e){}try{micSrc.disconnect()}catch(e){}mic=null;micStream=null;micUI()}
 let micErr='';
 function micUI(){const need=!!MODES[S.mode].mic;$('tunerBox').hidden=!(need&&mic);
-  $('ckFileL').hidden=!(need&&micErr&&S.mode!=='notes');
   $('ckMsg').textContent=need&&!mic?(micErr?micErr:'Для этого режима нужен микрофон — нажмите «Включить микрофон» внизу. Лучше петь в наушниках.'):'';
   if(need&&!mic&&!playing){const b=$('play');b.textContent='🎤 Включить микрофон';b.dataset.mic=1}else delete $('play').dataset.mic;
   if(mic&&!playing&&!$('play').dataset.ld)$('play').textContent=MODES[S.mode].btn}
 async function enableMic(){
-  const fail=t=>{micErr=t+(S.mode!=='notes'?' Можно записать, как вы поёте, на диктофон или видео и загрузить файл — покажу, где попали.':'');micUI()};
+  const fail=t=>{micErr=t;micUI()};
   if(!window.isSecureContext){fail('Микрофон работает только на сайтах с адресом https://.');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail(window.self!==window.top?'Микрофон недоступен внутри этого окна. Откройте тренажёр отдельной страницей в Safari или Chrome.':'Этот браузер не даёт доступ к микрофону. Откройте страницу в Safari или Chrome, а не во встроенном браузере Telegram или Instagram.');return}
   $('ckMsg').textContent='Разрешите доступ к микрофону во всплывающем окне…';
@@ -422,13 +421,7 @@ function liveLoop(){if(!mic)return;const now=performance.now();if(now-liveT>45){
       else hold=0}}}
   requestAnimationFrame(liveLoop)}
 const NAMES=['до','до♯','ре','ре♯','ми','фа','фа♯','соль','соль♯','ля','ля♯','си'];
-$('ckFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ckMsg').textContent='Анализирую…';$('ckOut').innerHTML='';
-  try{ac();const ab=await f.arrayBuffer();const bf=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));
-    const ch=bf.getChannelData(0),k=Math.max(1,Math.round(bf.sampleRate/11025)),sr=bf.sampleRate/k,x=down(ch,k),hop=Math.round(sr*.02),N=1024,fr=[];
-    for(let i=0;i+N<x.length;i+=hop){fr.push(yin(x.subarray(i,i+N),sr));if(fr.length%400===0)await new Promise(r=>setTimeout(r,0))}
-    showCheck(evaluate(fr));$('ckMsg').textContent=''}
-  catch(err){$('ckMsg').textContent='Не получилось прочитать файл. Попробуйте запись с диктофона (m4a) или видео.'}
-  e.target.value=''};
+
 function micTick(){if(!mic||!playing||!cur)return;const k=cur.k;const sing=(S.mode==='alone'&&(k==='gap'||k==='ugap'))||(S.mode==='without'&&(k==='rec'||k==='synth'||k==='ura'));
   if(!sing)return;const now=ctx.currentTime;if(micTick.t&&now-micTick.t<.019)return;micTick.t=now;
   mic.getFloatTimeDomainData(micBuf);const kk=Math.max(1,Math.round(ctx.sampleRate/11025));FR.push(yin(down(micBuf,kk).subarray(0,1024),ctx.sampleRate/kk))}
@@ -445,10 +438,10 @@ function steps(){
     if(L.kind==='u'){if(m==='alone'){out.push({k:'ugap',L,you:1});ref.push({k:'ura',L,ref:1})}else out.push({k:'ura',L});continue}
     if(L.kind==='c'){
       if(m==='alone'){out.push({k:'gap',L,you:1});ref.push({k:'synth',L,mel:1,ref:1})}
-      else{out.push({k:'synth',L,acc:m==='together'||m==='without',mel:m!=='without'});if(m==='echo')out.push({k:'gap',L,you:1})}
+      else{out.push({k:'synth',L,acc:m==='together'||m==='without',mel:m!=='without'});if(m==='echo')out.push({k:'wait',s:.5,turn:1},{k:'gap',L,you:1,extra:1.5},{k:'wait',s:.9,nxt:1})}
       continue}
     if(m==='alone'){out.push({k:'gap',L,you:1});ref.push({k:'rec',L,vols:PARTS.map((_,i)=>i===me?1:0),ref:1});continue}
-    out.push({k:'rec',L,vols});if(m==='echo')out.push({k:'gap',L,you:1})}
+    out.push({k:'rec',L,vols});if(m==='echo')out.push({k:'wait',s:.5,turn:1},{k:'gap',L,you:1,extra:1.5},{k:'wait',s:.9,nxt:1})}
   if(m==='alone')out.push({k:'wait',s:.8,refmsg:1},...ref);
   return out}
 
@@ -479,7 +472,7 @@ function next(){cur=Q.shift()||null;
         const last=k===ks.length-2,tail=last?-.03:Math.min(.4,Math.max(.06,(w1-w0)-(o1-o0)+.06));
         playBuf(name,st+w0-(k?0.004:.04),o0-(k?0.004:.04),(o1-o0)+tail+(k?0:.04),s.vols[i],k?.006:.025)}});
     if(s.vols[me]===0){/*highlight still follows my timeline*/}}
-  else if(s.k==='gap'){const L=s.L;if(L.kind==='c')s.dur=(L.z-L.a)*.3033/sp;else{const vi=viOf(L.kind);s.vi=vi;s.t0=tOf(me,vi,L.a)/sp;s.dur=tOf(me,vi,L.z)/sp-s.t0}}
+  else if(s.k==='gap'){const L=s.L;if(L.kind==='c')s.dur=(L.z-L.a)*.3033/sp;else{const vi=viOf(L.kind);s.vi=vi;s.t0=tOf(me,vi,L.a)/sp;s.dur=tOf(me,vi,L.z)/sp-s.t0}if(s.extra)s.dur+=s.extra}
   else if(s.k==='synth'){const L=s.L,tb=.3033/sp;s.dur=(L.z-L.a)*tb;
     for(const n of MY)if(n.t>=L.off&&n.t<L.off+L.z-L.a&&s.mel)key(n.p,st+(n.t-L.off)*tb,n.d*tb,.36);
     if(s.acc)for(const c of SONG.chords)if(c.t>=L.off&&c.t<L.off+L.z-L.a){const pcs=CHORD[c.c];key(40+((pcs[0]-4+12)%12),st+(c.t-L.off)*tb,tb,.22);pcs.forEach(pc=>{let mm=55;while(mm%12!==pc)mm++;key(mm,st+(c.t-L.off)*tb,tb,.09)})}}
@@ -496,8 +489,10 @@ function frame(){
     if(c.k==='rec'||(c.k==='gap'&&c.L.kind!=='c'&&c.L.kind!=='u')){const b=bOf(me,c.vi,(c.t0+el)*sp);mark(noteAt(c.L.off+b-c.L.a));
       $('you').textContent=c.k==='gap'&&c.you?(S.mode==='alone'?'Пойте':'Ваша очередь — повторите'):c.ref?'Сверка: так звучит правильно':S.mode==='echo'?'Слушайте':''}
     else if(c.k==='ura'||c.k==='ugap'){const tn=U0+el*sp,b=(tn-URA_T[0][1])/UB;const i=MY.findIndex(n=>n.src==='u'&&b>=n.t-MY.find(q=>q.src==='u').t-.01&&b<n.t-MY.find(q=>q.src==='u').t+n.d);mark(i);$('you').textContent=c.you?'Пойте':c.ref?'Сверка: так звучит правильно':''}
-    else if(c.k==='gap'||c.k==='synth'){const L=c.L;const b=L.a+Math.min(1,el/c.dur)*(L.z-L.a);mark(noteAt(L.off+b-L.a));$('you').textContent=c.you?(S.mode==='alone'?'Пойте':'Ваша очередь — повторите'):c.ref?'Сверка: так звучит правильно':''}
+    else if(c.k==='gap'||c.k==='synth'){const L=c.L;const b=L.a+Math.min(1,el/(c.dur-(c.extra||0)))*(L.z-L.a);mark(noteAt(L.off+b-L.a));$('you').textContent=c.you?(S.mode==='alone'?'Пойте':'Ваша очередь — повторите'):c.ref?'Сверка: так звучит правильно':''}
     else if(c.k==='count'){mark(-1);$('you').textContent=(c.n?'Ваша очередь через ':'Вступаем через ')+Math.max(1,(c.n||4)-Math.floor(el/c.beat))}
+    else if(c.k==='wait'&&c.turn){mark(-1);$('you').textContent='Ваша очередь…'}
+    else if(c.k==='wait'&&c.nxt){mark(-1);$('you').textContent=Q.length?'Дальше — слушайте':''}
     else if(c.k==='wait'&&c.refmsg){mark(-1);$('you').textContent='А теперь — как должно звучать'}
     else if(c.k==='tone'){mark(c.end?MY.length-1:0);$('you').textContent=c.end?'Ваша последняя нота должна звучать так':'Запомните первую ноту…'}}
   raf=requestAnimationFrame(frame)}
