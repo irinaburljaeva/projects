@@ -56,6 +56,13 @@ h1{font-size:34px;line-height:1.05;margin:8px 0 6px;font-weight:800}
 .fb.no{border-left-color:var(--bad)}
 .fb b{display:block;margin-bottom:4px}
 .fb p{margin:0 0 12px;color:var(--mut)}
+.fog{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;background:linear-gradient(#66778d,#2c3a4d);text-align:center}
+.fog p{margin:0;color:#e3e9f2;font-size:14px}.fog b{color:#fff;font-size:17px}
+.play{min-height:56px;padding:12px 26px;border-radius:999px;background:var(--acc);color:#1a1200;font-weight:700;font-size:18px}
+.pat{display:inline-flex;gap:6px;align-items:center;vertical-align:middle;margin-right:6px;flex-wrap:wrap}
+.pat i{display:inline-block;height:10px;border-radius:5px;background:var(--acc)}.pat .l{width:44px}.pat .s{width:12px}.pat .d{width:28px}
+.pat em{font-style:normal;font-size:12px;padding:2px 8px;border-radius:8px;background:var(--line);color:var(--ink)}
+.fb .ex{margin:0 0 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .fb ul{margin:0 0 12px;padding-left:20px;color:var(--mut)}.fb li{margin-bottom:6px}
 .step+.step{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .note ol{margin:6px 0 0;padding-left:20px}.note li{margin-bottom:6px}
@@ -354,37 +361,95 @@ function genFlags(){const f=pick(FL),t=pick(['mean','mean','rev','name']),ex=`${
   if(t==='name')return textQ('Какая это буква?',flagSVG(f[0]),f[0]+' — '+f[1],os.map(o=>o[0]+' — '+o[1]),ex);
   return textQ('Что означает этот флаг?',flagSVG(f[0]),f[2],os.map(o=>o[2]),ex)}
 
+/* ============ ЗВУКОВЫЕ СИГНАЛЫ ============ */
+const SG=[
+{id:'pw',g:'fog',p:'L',n:'Судно с механическим двигателем, имеет ход',r:'Пр. 35(a): не реже раза в 2 минуты',sit:['Вы идёте под мотором в тумане, у яхты есть ход','Вы идёте в тумане под парусами и одновременно под мотором']},
+{id:'pwstop',g:'fog',p:'LL',n:'Судно с механическим двигателем на ходу, но остановилось и хода не имеет',r:'Пр. 35(b): промежуток между сигналами около 2 с, раз в 2 минуты',sit:['Вы идёте под мотором в тумане и застопорили машину: яхта остановилась, но не на якоре','Вы шли под парусами и мотором, а теперь остановились в тумане (не на якоре)']},
+{id:'special',g:'fog',p:'LSS',n:'Парусное, рыболовное, буксировщик или толкач, не может управляться, ограничено в маневре или стеснено осадкой',r:'Пр. 35(c),(d): раз в 2 минуты; так же сигналят рыболовное и ограниченное в маневре на якоре',sit:['Вы идёте только под парусами в тумане','Вы буксируете другую яхту в тумане','Ваша яхта потеряла управление в тумане','Вы ловите рыбу в тумане','Ваше судно стеснено своей осадкой и идёт в тумане','Ваше судно ведёт дноуглубительные работы в тумане','Вы на тральщике мин в тумане']},
+{id:'towed',g:'fog',p:'LSSS',n:'Буксируемое судно (последнее в составе, с экипажем)',r:'Пр. 35(e): сразу после сигнала буксировщика',sit:['Вашу яхту буксируют в тумане, вы последняя в составе']},
+{id:'anch',g:'fog',p:'B',n:'Судно на якоре длиной менее 100 м',r:'Пр. 35(g): частые удары в колокол около 5 с, не реже раза в минуту',sit:['Вы стоите на якоре в тумане на 12-метровой яхте']},
+{id:'anch100',g:'fog',p:'BG',n:'Судно на якоре длиной 100 м и более',r:'Пр. 35(g): колокол в носовой части, сразу за ним гонг в кормовой',sit:['Вы на судне длиной 150 м и стоите на якоре в тумане']},
+{id:'warn',g:'fog',p:'SLS',n:'Судно на якоре предупреждает о себе приближающееся судно',r:'Пр. 35(g): подаётся дополнительно к колоколу',sit:['Вы на якоре в тумане, и к вам приближается другое судно']},
+{id:'ground',g:'fog',p:'TBT',n:'Судно на мели',r:'Пр. 35(h): три отдельных удара, частые удары, снова три удара',sit:['Ваша яхта села на мель в тумане']},
+{id:'ground100',g:'fog',p:'TBTG',n:'Судно на мели длиной 100 м и более',r:'Пр. 35(h): удары в колокол, как у судна на мели, и дополнительно гонг',sit:['Ваше судно длиной 120 м село на мель в тумане']},
+{id:'pilot',g:'fog',p:'SSSS',n:'Лоцманское судно (опознавательный сигнал)',r:'Пр. 35(k): в дополнение к основному сигналу',sit:['Вы на лоцманском судне при исполнении обязанностей и хотите обозначить себя в тумане']},
+{id:'stb',g:'man',p:'S',n:'Изменяю свой курс вправо',r:'Пр. 34(a): подаёт судно с механическим двигателем',sit:['Вы под мотором, видите другое судно и отворачиваете вправо']},
+{id:'port',g:'man',p:'SS',n:'Изменяю свой курс влево',r:'Пр. 34(a)',sit:['Вы под мотором, видите другое судно и отворачиваете влево']},
+{id:'astern',g:'man',p:'SSS',n:'Мои движители работают на задний ход',r:'Пр. 34(a)',sit:['Вы дали задний ход, а рядом другое судно, которое вас видит']},
+{id:'doubt',g:'man',p:'SSSSS',n:'Нет, не согласен, не понимаю ваших намерений',r:'Пр. 34(d): не менее пяти коротких',sit:['Встречное судно не отворачивает, и вы не понимаете, что оно собирается делать']},
+{id:'ovs',g:'man',p:'LLS',n:'В узкости: намереваюсь обогнать вас по вашему правому борту',r:'Пр. 34(c)(i)',sit:['В узком канале вы хотите обогнать судно, пройдя по его правому борту']},
+{id:'ovp',g:'man',p:'LLSS',n:'В узкости: намереваюсь обогнать вас по вашему левому борту',r:'Пр. 34(c)(i)',sit:['В узком канале вы хотите обогнать судно, пройдя по его левому борту']},
+{id:'agree',g:'man',p:'LSLS',n:'Да, согласен (на обгон)',r:'Пр. 34(c)(ii)',sit:['В узкости вас просят пропустить на обгон, и вы согласны']},
+{id:'mob',g:'ext',p:'LLL',n:'Человек за бортом (MOB)',r:'Дополнительный сигнал из учебника',sit:['У вас человек за бортом, и вы предупреждаете суда поблизости']},
+{id:'udanger',g:'ext',p:'SSD',n:'Вы движетесь навстречу опасности',r:'Буква U азбукой Морзе',sit:['Вы видите, что другое судно идёт прямо на камни']},
+{id:'sos',g:'ext',p:'SSSDDDSSS',n:'Сигнал бедствия SOS',r:'Азбука Морзе',sit:['Ваше судно терпит бедствие и нуждается в помощи']},
+{id:'bend',g:'man',p:'L',n:'Предупреждение о приближении к «слепому» изгибу (и ответ на него)',r:'Пр. 34(e): судно за изгибом отвечает тем же сигналом',sit:['Вы подходите к крутому повороту канала, за которым ничего не видно']}];
+const NUM=['','один','два','три','четыре','пять'];
+function words(p){const o=[];for(let i=0;i<p.length;){let j=i;while(p[j]===p[i])j++;const n=j-i,c=p[i];i=j;
+  if(c==='L')o.push(n===1?'один продолжительный':NUM[n]+' продолжительных');else if(c==='S')o.push(n===1?'один короткий':NUM[n]+' коротких');
+  else if(c==='D')o.push(n===1?'одно тире':NUM[n]+' тире');
+  else o.push({B:'частые удары в колокол',G:'частые удары в гонг',T:'три отдельных удара в колокол'}[c])}return o.join(', ')}
+const notation=p=>p.split('').map(k=>k==='L'?'<i class="l"></i>':k==='S'?'<i class="s"></i>':k==='D'?'<i class="d"></i>':`<em>${{B:'колокол',G:'гонг',T:'3 удара'}[k]}</em>`).join('');
+let AC=null,MG=null;
+function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume();return AC}
+function horn(c,out,t,d){const g=c.createGain(),f=c.createBiquadFilter();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.08);g.gain.setValueAtTime(.5,t+d-.15);g.gain.linearRampToValueAtTime(0,t+d);
+  f.type='lowpass';f.frequency.value=1100;f.connect(g);g.connect(out);
+  [[150,'sawtooth',.6],[225,'sawtooth',.35],[300,'square',.1]].forEach(([fr,ty,a])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=fr;og.gain.value=a;o.connect(og);og.connect(f);o.start(t);o.stop(t+d+.05)})}
+function strike(c,out,t,base,parts,decay){parts.forEach(([m,a])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=base*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+decay);o.connect(g);g.connect(out);o.start(t);o.stop(t+decay+.05)})}
+const BELL=[[1,.45],[2,.22],[2.76,.18],[5.4,.07]],GONG=[[1,.5],[1.48,.3],[2.1,.2],[2.9,.1]];
+function playPat(p){const c=actx();if(!c)return 0;if(MG){try{MG.disconnect()}catch(e){}}MG=c.createGain();MG.gain.value=.35;MG.connect(c.destination);
+  let t=c.currentTime+.1;const t0=t;
+  for(let i=0;i<p.length;i++){const k=p[i],nx=p[i+1];
+    if(k==='L'){horn(c,MG,t,4);t+=4+(nx==='L'?2:1)}
+    else if(k==='S'){horn(c,MG,t,.8);t+=nx==='S'?1.3:1.8}
+    else if(k==='D'){horn(c,MG,t,2.4);t+=nx==='D'?2.9:3.4}
+    else if(k==='B'){for(let x=0;x<5;x+=.17)strike(c,MG,t+x,1250,BELL,.9);t+=5.6}
+    else if(k==='G'){for(let x=0;x<5;x+=.3)strike(c,MG,t+x,180,GONG,2.2);t+=6}
+    else if(k==='T'){for(let x=0;x<3;x++)strike(c,MG,t+x*1.1,1250,BELL,1.6);t+=3.8}}
+  return t-t0}
+const hearVis=p=>`<div class="fog"><button class="play" data-a="play" data-p="${p}">▶ Слушать</button><p>Продолжительный — 4–6 с, короткий — менее 1 с</p></div>`;
+function genSounds(){const s=pick(SG),grp=SG.filter(x=>x.g===s.g),fog=s.g==='fog';
+  let ex=`${s.n}. Сигнал: ${words(s.p)}. ${s.r}.`;const alt=SG.find(x=>x.g!==s.g&&x.p===s.p);
+  if(alt)ex+=` Тот же звук ${alt.g==='fog'?'в тумане':'при хорошей видимости'} означает другое: ${alt.n.toLowerCase()}.`;
+  if(s.id==='pw'||s.id==='pwstop')ex+=' Парусное судно под мотором в тумане считается моторным и подаёт эти же сигналы.';
+  const extra=`<div class="pat">${notation(s.p)}</div><button class="btn" data-a="play" data-p="${s.p}">▶ Прослушать ещё раз</button>`;
+  if(Math.random()<.55){const q=textQ(fog?'Туман. Вы слышите этот сигнал. Кто его подаёт?':s.g==='ext'?'Вы слышите этот сигнал. Что он означает?':'Видимость хорошая, суда видят друг друга. Другое судно подаёт этот сигнал. Что оно сообщает?',hearVis(s.p),s.n,others(grp,s,x=>x.n),ex);q.sound=s.p;q.extra=extra;return q}
+  const pool=shuffle(grp.filter(x=>x.p!==s.p)).filter((x,i,a)=>a.findIndex(y=>y.p===x.p)===i).slice(0,3);
+  return{prompt:pick(s.sit)+'. Какой сигнал вы подаёте?',visual:`<div class="fog"><b>${fog?'Туман, видимость почти нулевая':s.g==='ext'?'Особая ситуация':'Видимость хорошая, суда видят друг друга'}</b></div>`,explain:ex,extra,ans:words(s.p),
+    opts:shuffle([s,...pool]).map(x=>({h:x.p,x:`<span class="pat">${notation(x.p)}</span> ${esc(words(x.p))}`,ok:x===s?1:0}))}}
+
 const MODS=[
 {id:'lights',t:'Огни судов',d:'Ночью: откуда вы смотрите, куда идёт судно и кто это',gen:genLights,thumb:()=>vSVG(V[6],'B')},
 {id:'shapes',t:'Дневные фигуры',d:'Шары, ромбы, конусы и цилиндр',gen:genShapes,thumb:()=>shapeSVG(DS[3])},
 {id:'cardinal',t:'Кардинальные и особые знаки',d:'N, E, S, W, одиночная опасность, осевой, специальный, аварийный',gen:genCardinal,thumb:()=>buoySVG(MK[0])},
 {id:'lateral',t:'Латеральные знаки',d:'Левые, правые и основной фарватер — регионы A и B',gen:genLateral,thumb:()=>buoySVG(LAT('A')[2])},
 {id:'flags',t:'Флаги МСС',d:'26 однобуквенных сигналов',gen:genFlags,thumb:()=>flagSVG('O')},
-{id:'mix',t:'Микс',d:'Всё вперемешку — как на экзамене',gen:()=>pick(MODS.slice(0,5)).gen(),thumb:()=>flagSVG('Z')}];
+{id:'sounds',t:'Звуковые сигналы',d:'Туманный горн, колокол, гонг и маневроуказание — слушайте и узнавайте',gen:genSounds,thumb:()=>`<svg viewBox="0 0 300 195"><rect width="300" height="195" fill="#46566b"/><rect x="55" y="88" width="120" height="20" rx="10" fill="#ffb703"/><rect x="195" y="88" width="20" height="20" rx="10" fill="#ffb703"/><rect x="232" y="88" width="20" height="20" rx="10" fill="#ffb703"/></svg>`},
+{id:'mix',t:'Микс',d:'Всё вперемешку — как на экзамене',gen:()=>pick(MODS.filter(m=>m.id!=='mix')).gen(),thumb:()=>flagSVG('Z')}];
 
 /* ============ СОСТОЯНИЕ И ЭКРАНЫ ============ */
 const S={screen:'home',mod:null,q:null,i:0,n:10,score:0,mist:[],done:false,region:store.get('mpss_region','A'),best:store.get('mpss_best',{})};
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const top=(t)=>`<div class="top"><button class="back" data-a="home" aria-label="Назад">←</button><h2>${t}</h2></div>`;
-const regionChips=()=>`<div class="chips">${[['A','Регион A (Европа, Россия)'],['B','Регион B (Америка, Япония)'],['AB','Оба']].map(([k,t])=>`<button class="chip ${S.region===k?'on':''}" data-a="region" data-v="${k}">${t}</button>`).join('')}</div>`;
+const regionChips=()=>`<div class="chips">${[['A','Регион A (Европа, Россия)'],['B','Регион B (Америки, Япония)'],['AB','Оба']].map(([k,t])=>`<button class="chip ${S.region===k?'on':''}" data-a="region" data-v="${k}">${t}</button>`).join('')}</div>`;
 
 function home(){app.innerHTML=`<h1>Огни, знаки, флаги</h1><p class="lead">Тренажёр к МППСС-72, системе ограждения IALA и Международному своду сигналов. Выберите раздел: сначала справочник, потом тест из ${S.n} вопросов.</p>
 <div class="mods">${MODS.map(m=>`<div class="mod"><div class="th">${m.thumb()}</div><div><h3>${m.t}</h3><p>${m.d}</p><div class="row">${m.id!=='mix'?`<button class="btn" data-a="study" data-v="${m.id}">Справочник</button>`:''}<button class="btn pri" data-a="quiz" data-v="${m.id}">Тест</button>${S.best[m.id]!=null?`<span class="best">рекорд ${S.best[m.id]}/${S.n}</span>`:''}</div></div></div>`).join('')}</div>`}
 
 function startQuiz(id){Object.assign(S,{screen:'quiz',mod:MODS.find(m=>m.id===id),i:0,score:0,mist:[]});next()}
-function next(){if(S.i>=S.n)return finish();const q=S.mod.gen();if(!q.steps)q.steps=[{prompt:q.prompt,hint:q.hint,opts:q.opts,pic:q.pic}];S.q=q;S.step=0;S.allOk=true;S.done=false;quiz()}
+function next(){if(S.i>=S.n)return finish();const q=S.mod.gen();if(!q.steps)q.steps=[{prompt:q.prompt,hint:q.hint,opts:q.opts,pic:q.pic}];S.q=q;S.step=0;S.allOk=true;S.done=false;quiz();if(q.sound)playPat(q.sound)}
 function quiz(){const q=S.q;
   app.innerHTML=`${top(S.mod.t)}<div class="bar"><i style="width:${S.i/S.n*100}%"></i></div>${q.steps[0].pic?'':`<div class="vis">${q.visual}</div>`}<div id="steps"></div><div id="fb"></div>`;step(0)}
 function step(i){const st=S.q.steps[i],d=document.createElement('div');d.className='step';d.id='st'+i;
-  d.innerHTML=`<p class="prompt">${esc(st.prompt)}</p>${st.hint?`<p class="hint">${st.hint}</p>`:''}<div class="opts ${st.pic?'pic':''}">${st.opts.map((o,k)=>`<button class="opt" data-a="ans" data-s="${i}" data-v="${k}">${st.pic?o.h+`<span class="cap" hidden>${esc(o.cap||'')}</span>`:esc(o.h)}</button>`).join('')}</div>`;
+  d.innerHTML=`<p class="prompt">${esc(st.prompt)}</p>${st.hint?`<p class="hint">${st.hint}</p>`:''}<div class="opts ${st.pic?'pic':''}">${st.opts.map((o,k)=>`<button class="opt" data-a="ans" data-s="${i}" data-v="${k}">${st.pic?o.h+`<span class="cap" hidden>${esc(o.cap||'')}</span>`:(o.x||esc(o.h))}</button>`).join('')}</div>`;
   document.getElementById('steps').appendChild(d);if(i)d.scrollIntoView({behavior:'smooth',block:'start'})}
 function answer(si,k){if(S.done||si!==S.step)return;const q=S.q,st=q.steps[si],ok=!!st.opts[k].ok;if(!ok)S.allOk=false;
   document.querySelectorAll(`#st${si} .opt`).forEach((b,j)=>{if(st.opts[j].ok)b.classList.add('ok');else if(j===k)b.classList.add('bad');const c=b.querySelector('.cap');if(c)c.hidden=false});
   if(si<q.steps.length-1){S.step++;step(S.step);return}
   S.done=true;if(S.allOk)S.score++;else S.mist.push(q);S.i++;document.querySelector('.bar i').style.width=S.i/S.n*100+'%';
   const ex=Array.isArray(q.explain)?`<ul>${q.explain.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(q.explain)}</p>`;
-  const fb=document.getElementById('fb');fb.innerHTML=`<div class="fb ${S.allOk?'':'no'}"><b>${S.allOk?'Верно':'Есть ошибка. Правильно: '+esc(q.ans)}</b>${ex}<button class="btn pri" data-a="next">${S.i>=S.n?'Результат':'Дальше →'}</button></div>`;
+  const fb=document.getElementById('fb');fb.innerHTML=`<div class="fb ${S.allOk?'':'no'}"><b>${S.allOk?'Верно':'Есть ошибка. Правильно: '+esc(q.ans)}</b>${ex}${q.extra?`<div class="ex">${q.extra}</div>`:''}<button class="btn pri" data-a="next">${S.i>=S.n?'Результат':'Дальше →'}</button></div>`;
   fb.scrollIntoView({behavior:'smooth',block:'nearest'})}
 function finish(){S.screen='end';const id=S.mod.id;if(S.best[id]==null||S.score>S.best[id]){S.best[id]=S.score;store.set('mpss_best',S.best)}
   const verdict=S.score===S.n?'Отлично, без ошибок.':S.score>=8?'Хорошо — повторите ошибки ниже.':S.score>=5?'Есть над чем поработать.':'Загляните в справочник и попробуйте ещё раз.';
@@ -405,14 +470,20 @@ lights:()=>studyWrap('lights','Огни судов',`<div class="note"><b>Как
 shapes:()=>studyWrap('shapes','Дневные фигуры',`<div class="note"><b>Подсказка.</b> Шар — «стоит» (якорь, мель, 2 шара — не управляется), ромб — «работает» или длинный буксир, цилиндр — осадка, песочные часы — рыбаки, конус вниз — парусник под мотором.</div><div class="grid g2">${DS.map(d=>`<div class="card"><div class="pair" style="grid-template-columns:1fr"><div>${shapeSVG(d)}</div></div><h4>${esc(d.n)}</h4><span class="r">${esc(d.r)}</span></div>`).join('')}</div>`),
 cardinal:()=>studyWrap('cardinal','Кардинальные и особые знаки',`<div class="note"><b>Как запомнить.</b> Конусы вверх — север, вниз — юг, вершинами врозь (как ромб) — восток, вершинами вместе (как бокал) — запад. Конусы показывают, где чёрный цвет: N — чёрный сверху, S — снизу, E — чёрный сверху и снизу, W — посередине. Огни как циферблат: 3 вспышки — восток (3 часа), 6 + длинная — юг, 9 — запад, непрерывно — север. Знак ставят с той стороны опасности, где безопасно: северный знак обходят с севера.</div>
 <div class="grid g2">${MK.map(m=>`<div class="card"><div class="pair"><div>${buoySVG(m)}</div><div>${nightSVG(m.rh[0],m.c)}</div></div><h4>${esc(m.n)}</h4><p><b style="color:var(--ink)">Огонь:</b> ${esc(m.ch)}</p><p>${esc(m.info)}</p></div>`).join('')}</div>`),
-lateral:()=>{const r=S.region==='AB'?'A':S.region;studyWrap('lateral','Латеральные знаки',`${regionChips()}<div class="note"><b>Регион ${r}.</b> ${r==='A'?'Красный — слева, зелёный — справа при входе с моря (Европа, Россия, Африка, Австралия, большая часть Азии).':'Зелёный — слева, красный — справа при входе с моря («Red Right Returning»: Америка, Япония, Корея, Филиппины).'} Форма не меняется: цилиндр — левый, конус — правый. Знаки основного фарватера мигают Fl(2+1); цвет средней полосы и огня показывает, куда уходит второстепенный путь.${S.region==='AB'?' Справочник показывает регион A; тест будет спрашивать оба.':''}</div>
+lateral:()=>{const r=S.region==='AB'?'A':S.region;studyWrap('lateral','Латеральные знаки',`${regionChips()}<div class="note"><b>Регион ${r}.</b> ${r==='A'?'Красный — слева, зелёный — справа при входе с моря (Европа, Россия, Африка, большая часть Азии, Индия, Австралия, Новая Зеландия).':'Зелёный — слева, красный — справа при входе с моря («Red Right Returning»: Северная и Южная Америка, Япония, Южная Корея, Тайвань, Филиппины, Гавайи, остров Пасхи).'} Форма не меняется: цилиндр — левый, конус — правый. Знаки основного фарватера мигают Fl(2+1); цвет средней полосы и огня показывает, куда уходит второстепенный путь.${S.region==='AB'?' Справочник показывает регион A; тест будет спрашивать оба.':''}</div>
 <div class="grid g2">${LAT(r).map(m=>`<div class="card"><div class="pair"><div>${buoySVG(m)}</div><div>${nightSVG(m.rh,m.c)}</div></div><h4>${esc(m.n)}</h4><p>${esc(m.info)}</p><p>Огонь: ${RHN[m.rh]}, ${m.c==='R'?'красный':'зелёный'}</p></div>`).join('')}</div>`)},
+sounds:()=>{const card=x=>`<div class="card"><h4>${esc(x.n)}</h4><div class="pat" style="margin:8px 0">${notation(x.p)}</div><p>${esc(words(x.p))}. ${esc(x.r)}.</p><button class="btn" style="margin-top:10px" data-a="play" data-p="${x.p}">▶ Слушать</button></div>`;
+  studyWrap('sounds','Звуковые сигналы',`<div class="note"><b>Как читать.</b> Длинная полоса — продолжительный звук 4–6 с, короткая — короткий, менее 1 с, средняя — тире азбуки Морзе. Яхта под парусами и мотором в тумане сигналит как моторное судно. В тумане сигналы повторяют не реже раза в 2 минуты, на якоре и на мели — раз в минуту. Судно короче 12 м может вместо них подавать любой другой хорошо слышный сигнал. Сигналы маневроуказания подают, только когда суда видят друг друга.</div>
+  <h3>В тумане — правило 35</h3><div class="grid">${SG.filter(x=>x.g==='fog').map(card).join('')}</div>
+  <h3 style="margin-top:22px">Суда видят друг друга — правило 34</h3><div class="grid">${SG.filter(x=>x.g==='man').map(card).join('')}</div>
+  <h3 style="margin-top:22px">Дополнительные сигналы</h3><div class="grid">${SG.filter(x=>x.g==='ext').map(card).join('')}</div>`)},
 flags:()=>studyWrap('flags','Флаги МСС',`<div class="note"><b>Чаще всего на экзамене:</b> A — водолаз, O — человек за бортом, V — нужна помощь, W — медицинская помощь, C/N — да/нет, Q — свободная практика.</div><div class="grid">${FL.map(f=>`<div class="card flagc"><div>${flagSVG(f[0])}</div><div><h4>${f[0]} — ${f[1]}</h4><p>${esc(f[2])}</p></div></div>`).join('')}</div>`)};
 
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='home'){S.screen='home';home();window.scrollTo(0,0)}
   else if(a==='study'){S.screen='study:'+v;STUDY[v]()}
   else if(a==='quiz'){startQuiz(v);window.scrollTo(0,0)}
+  else if(a==='play'){const d=playPat(b.dataset.p);if(d&&!b.dataset.t){b.dataset.t=b.textContent;b.textContent='Звучит…';setTimeout(()=>{b.textContent=b.dataset.t;delete b.dataset.t},d*1000)}}
   else if(a==='ans')answer(+b.dataset.s,+v);
   else if(a==='next'){next();window.scrollTo(0,0)}
   else if(a==='region'){S.region=v;store.set('mpss_region',v);STUDY.lateral()}});
