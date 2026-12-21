@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 </style>
 <div class="wrap">
 <div class="top">
-<div class="ttl"><h1>Славься</h1><button class="qbtn" id="vtBtn" aria-label="Какой у меня голос?">?</button></div>
+<div class="ttl"><h1>Славься</h1><div style="display:flex;gap:8px"><button class="qbtn" id="pnBtn" aria-label="Пианино">🎹</button><button class="qbtn" id="vtBtn" aria-label="Какой у меня голос?">?</button></div></div>
 <div class="opts">
 <div class="pill" id="pVoice"><button data-v="0">Девушки</button><button data-v="1">Тенора</button><button data-v="2">Басы</button></div>
 <div class="pill" id="pSpeed"><button data-v="slow">Медленно</button><button data-v="norm">Как в хоре</button></div>
@@ -108,6 +108,26 @@ button{font:inherit;cursor:pointer;color:inherit}
 .big.ld:disabled{opacity:1}
 .ttl{display:flex;align-items:center;justify-content:space-between;width:100%}
 .qbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font:700 20px Rubik,sans-serif;flex:none}
+.pn{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1.5px solid var(--line);box-shadow:0 -8px 30px #0003;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.pn[hidden]{display:none}
+.pn .pill button{min-height:38px;font-size:14px;padding:0 12px}
+.pnh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 8px}
+.pnh b{font:700 18px Rubik,sans-serif;white-space:nowrap}
+.pnh button{white-space:nowrap;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:none;font-weight:600;font-size:14px}
+.pnseq{display:flex;gap:4px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.pnseq span{flex:none;padding:3px 8px;border-radius:8px;font:600 15px Rubik,sans-serif;color:var(--mute)}
+.pnseq span.on{background:var(--acc);color:#fff}.pnseq span.dn{color:#1f9d63}
+#pnMsg{padding:0 16px 8px;font-size:14px;color:var(--mute);min-height:20px}
+.kb{overflow-x:auto;padding:0 16px;scroll-behavior:smooth}
+.keys{display:flex;position:relative;width:max-content;user-select:none;-webkit-user-select:none;touch-action:pan-x}
+.wk{position:relative;width:46px;height:150px;border:1.5px solid #bbb;border-radius:0 0 8px 8px;background:#fff;color:#333;margin-right:-1.5px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;font:600 13px Inter,sans-serif}
+.bk{position:absolute;top:0;width:30px;height:92px;background:#222;border-radius:0 0 6px 6px;z-index:2;color:#ddd;font:600 10px Inter,sans-serif;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:6px}
+.wk small{font-size:10px;color:#999}
+.wk.dot::before,.bk.dot::before{content:"";position:absolute;bottom:34px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#1f9d63}
+.bk.dot::before{bottom:26px}
+.wk.nx{background:#ffe1da}.bk.nx{background:#e8432a}
+.wk.pr{background:#ffd2c7}.bk.pr{background:#555}
+.pn-pad{height:0}body.pnopen .pn-pad{height:300px}
 .vt{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:flex-end;justify-content:center}
 .vt[hidden]{display:none}
 .vtb{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
@@ -138,12 +158,18 @@ button{font:inherit;cursor:pointer;color:inherit}
 .sec.go{background:var(--done);border-color:var(--done);color:#fff}
 .foot{color:var(--mute);font-size:13px;padding:18px 0 30px}
 </style>
+<div class="pn-pad"></div>
 <div class="bar"><div class="wrap" style="display:block"><div id="tunerBox" hidden><div class="tuner"><div class="tn"><small>Нужно</small><b id="tnT">—</b></div><div class="meter"><div class="zone"></div><div class="mid"></div><span style="left:8px">ниже</span><span style="right:8px">выше</span><div class="nd" id="tnN"></div></div><div class="tn"><small>Вы поёте</small><b id="tnU">—</b></div></div><div id="tnMsg"></div></div><p id="ldMsg" hidden></p></div><div class="wrap">
 <button class="sec" id="back" aria-label="Предыдущий шаг">←</button>
 <button class="big" id="play">▶ Слушать</button>
 <button class="sec" id="next">Получилось →</button>
 </div></div>
 
+<div class="pn" id="pn" hidden role="region" aria-label="Пианино">
+<div class="pnh"><b>🎹 Пианино</b><button id="pnX" aria-label="Закрыть">✕</button></div>
+<div class="pnh" style="justify-content:flex-start"><div class="pill" id="pnMode"><button data-g="0">Свободно</button><button data-g="1">Фраза по нотам</button></div><button id="pnReset">Сначала</button></div>
+<div class="pnseq" id="pnSeq"></div><div id="pnMsg"></div>
+<div class="kb" id="kb"><div class="keys" id="keys"></div></div></div>
 <div class="vt" id="vt" hidden role="dialog" aria-modal="true" aria-labelledby="vtH"><div class="vtb" id="vtBody"></div></div>
 <script>
 {
@@ -273,7 +299,7 @@ function render(){
   showNote();
   const last=S.card===CARDS.length-1&&S.mode===ms[ms.length-1];$('next').textContent=last?'Готово ✓':'Получилось →';
   stairs();$('you').textContent='';$('ckOut').innerHTML='';sel=0;
-  if(!MODES[S.mode].mic&&mic)micOff();micUI();loadUI();
+  if(!MODES[S.mode].mic&&mic)micOff();micUI();loadUI();if(typeof pnRender==='function'){PN.idx=0;pnRender()}
 }
 function stairs(){
   const ps=MY.map(n=>n.p),lo=Math.min(...ps),hi=Math.max(...ps);const step=Math.min(7,70/Math.max(1,hi-lo));
@@ -505,6 +531,41 @@ function vtClassify(){const L=VT.lo,H=VT.hi;
   if(L<=43||H<=62)return {type:'Бас',part:2,text:'Низкий мужской голос: вам удобно внизу. Ваша партия — «Басы».'};
   return H>=65?{type:'Баритон',part:1,text:'Средний мужской голос, между тенором и басом. Верх вы берёте легко, поэтому попробуйте партию «Тенора». Если там будет высоко — переходите в «Басы».'}
              :{type:'Баритон',part:2,text:'Средний мужской голос, между тенором и басом. Наверху вам труднее, поэтому начните с партии «Басы». Если там низко — попробуйте «Тенора».'}}
+
+
+// ---------- virtual piano ----------
+let PN={open:false,guide:false,idx:0},BANK=null;
+function bankBuild(){if(BANK)return;BANK=[];const F=full('v1');
+  PARTS.forEach((P,i)=>F.V[P.line].forEach(n=>{const t0=tOf(i,0,n.t),t1=tOf(i,0,n.t+n.d);BANK.push({name:fileOf(i),off:Math.max(0,t0-.01),dur:Math.min(1.8,t1-t0),p:n.p+P.oct})}))}
+function playKey(m){unlock();bankBuild();const now=ctx.currentTime+.01;
+  let best=null,sc=1e9;for(const e of BANK){if(!BUF[e.name])continue;const v=Math.abs(e.p-m)*1.2-Math.min(e.dur,1.2);if(v<sc){sc=v;best=e}}
+  if(!best||Math.abs(best.p-m)>7){key(m,now,1.4,.45);return}
+  const sn=ctx.createBufferSource(),g=ctx.createGain();sn.buffer=BUF[best.name];const r=2**((m-best.p)/12);sn.playbackRate.value=r;
+  const len=best.dur/r;sn.connect(g);g.connect(master);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.008);
+  g.gain.setValueAtTime(1,now+Math.max(.02,len-.12));g.gain.linearRampToValueAtTime(0,now+len);sn.start(now,best.off,best.dur+.02);srcs.push(sn)}
+const pnRange=()=>S.voice===2?[48,71]:[60,83];
+const isB=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
+const OCTN=m=>['','','большая','малая','1-я','2-я','3-я'][Math.floor(m/12)-1]||'';
+function pnRender(){if(!PN.open)return;const [lo,hi]=pnRange(),used=new Set(PN.guide?MY.map(n=>n.p):[]),nx=PN.guide&&PN.idx<MY.length?MY[PN.idx].p:null;
+  let h='';for(let m=lo;m<=hi;m++){if(isB(m))continue;
+    h+=`<div class="wk ${used.has(m)?'dot':''} ${nx===m?'nx':''}" data-m="${m}">${m%12===0?`<small>${OCTN(m)}</small>`:''}${NAMES[m%12]}`;
+    if(m+1<=hi&&isB(m+1))h+=`<div class="bk ${used.has(m+1)?'dot':''} ${nx===m+1?'nx':''}" data-m="${m+1}" style="right:-16px">${NAMES[(m+1)%12]}</div>`;
+    h+='</div>'}
+  $('keys').innerHTML=h;
+  $('pnSeq').innerHTML=PN.guide?MY.map((n,i)=>`<span class="${i===PN.idx?'on':i<PN.idx?'dn':''}">${esc(n.s||'~')}</span>`).join(''):'';
+  $('pnMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===(PN.guide?1:0))));$('pnReset').hidden=!PN.guide;
+  $('pnMsg').textContent=PN.guide?(PN.idx>=MY.length?'✓ Фраза сыграна! Теперь спойте её сами.':'Нажимайте подсвеченную клавишу и пойте ноту вместе с ней. Зелёные точки — ноты этой фразы.'):'Нажмите любую клавишу и повторите ноту голосом.';
+  const sq=$('pnSeq').querySelector('.on');if(sq)sq.scrollIntoView({inline:'center',block:'nearest'});
+  const k=$('keys').querySelector('.nx');const kb=$('kb');
+  const tgt=k||$('keys').querySelector(`[data-m="${Math.round(MY.reduce((a,n)=>a+n.p,0)/MY.length)}"]`)||$('keys').querySelector(`[data-m="${Math.round(MY.reduce((a,n)=>a+n.p,0)/MY.length)+1}"]`);
+  if(tgt){const r=tgt.getBoundingClientRect(),rr=kb.getBoundingClientRect();kb.scrollLeft+=r.left-rr.left-rr.width/2+r.width/2}}
+function pnPress(m,el){playKey(m);el.classList.add('pr');setTimeout(()=>el.classList.remove('pr'),180);
+  if(PN.guide&&PN.idx<MY.length&&m===MY[PN.idx].p){PN.idx++;setTimeout(pnRender,120)}}
+$('keys').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-m]');if(!el)return;e.preventDefault();e.stopPropagation();pnPress(+el.dataset.m,el)});
+function pnOpen(){PN.open=true;PN.idx=0;$('pn').hidden=false;document.body.classList.add('pnopen');stop();pnRender()}
+function pnClose(){PN.open=false;$('pn').hidden=true;document.body.classList.remove('pnopen')}
+$('pnBtn').onclick=()=>PN.open?pnClose():pnOpen();$('pnX').onclick=pnClose;
+$('pnMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;PN.guide=b.dataset.g==='1';PN.idx=0;pnRender()};$('pnReset').onclick=()=>{PN.idx=0;pnRender()};
 
 // ---------- step machine ----------
 function steps(){
