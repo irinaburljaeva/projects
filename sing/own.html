@@ -128,6 +128,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .sec{min-height:58px;padding:0 18px;border-radius:29px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
 .sec.go{background:var(--done);border-color:var(--done);color:#fff}
 .foot{color:var(--mute);font-size:13px;padding:18px 0 30px}
+.sub{font:700 18px Rubik,sans-serif;margin:18px 0 0}
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chs button{min-height:44px;min-width:56px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:700 17px Rubik,sans-serif}.chs button.on{background:var(--acc);border-color:var(--acc);color:#fff}.chs small{display:block;font:500 11px Inter,sans-serif;color:var(--mute)}.chs button.on small{color:#fff}
+.tg{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px}.tg input{width:20px;height:20px;accent-color:var(--acc)}
 .lead{font-size:17px;line-height:1.45;margin:4px 0 14px}
 .upl{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:26px;background:var(--acc);color:#fff;font:700 18px Rubik,sans-serif;cursor:pointer}
 .upl input{position:absolute;opacity:0;width:1px;height:1px}
@@ -143,13 +146,14 @@ button{font:inherit;cursor:pointer;color:inherit}
 .editbar{margin-top:10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .editbar button{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
 .sy.selx span{outline:2px dashed var(--acc)}
+.ln{flex-wrap:wrap!important;row-gap:10px}.sy{min-width:max-content!important;flex-grow:1!important}
 .bar .wrap{display:block}.bar .big{width:100%}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="top"><div class="ttl"><h1>Своя запись</h1><div style="display:flex;gap:8px"><button class="qbtn" id="pnBtn" aria-label="Пианино">🎹</button></div></div></div>
-<p class="lead">Загрузите песню — аудио или видео. Сайт найдёт ноты мелодии в выбранном куске, и вы сможете слушать, подбирать на пианино и проверять себя тюнером. Файл остаётся на вашем телефоне и никуда не отправляется.</p>
+<p class="lead">Загрузите песню — аудио или видео. Сайт отделит голос от музыки, найдёт ноты мелодии и аккорды в выбранном куске, и вы сможете слушать, подбирать на пианино и проверять себя тюнером. Файл остаётся на вашем телефоне и никуда не отправляется.</p>
 <label class="upl" id="uplL">📂 Выбрать файл<input type="file" id="file" accept="audio/*,video/*"></label>
 <p class="msg" id="fMsg"></p>
 </div>
@@ -171,11 +175,11 @@ button{font:inherit;cursor:pointer;color:inherit}
 <h2>2. Учим ноты</h2>
 <div class="modes" id="modes"></div>
 <p class="hint" id="hint"></p>
-<div class="row" style="margin-top:6px"><div class="pill" id="pSpeed"><button data-v="1">100%</button><button data-v=".8">80%</button><button data-v=".6">60%</button></div><button class="sec2" id="edit">✎ Исправить ноты</button></div>
+<div class="row" style="margin-top:6px"><div class="pill" id="pSpeed"><button data-v="1">100%</button><button data-v=".8">80%</button><button data-v=".6">60%</button></div><button class="sec2" id="edit">✎ Исправить ноты</button><label class="tg"><input type="checkbox" id="wch" checked> аккорды на пианино</label></div>
 <div class="editbar" id="editbar" hidden>Нажмите на ноту, затем: <button data-e="-1">− полутон</button><button data-e="1">+ полутон</button><button data-e="del">Удалить</button><button data-e="done">Готово</button></div>
 </div></section>
 
-<div class="wrap"><div class="you" id="you"></div><div class="stairs" id="stairs"></div><div id="ckOut"></div><p class="msg" id="ckMsg"></p>
+<div class="wrap"><div class="you" id="you"></div><h3 class="sub" id="vH" hidden>Голос — ноты мелодии</h3><div class="stairs" id="stairs"></div><div id="chBox" hidden><h3 class="sub">Музыка — аккорды</h3><p class="vsmall">Нажмите на аккорд, чтобы услышать его на пианино. Во время прослушивания подсвечивается текущий аккорд.</p><div class="chs" id="chs"></div></div><div id="ckOut"></div><p class="msg" id="ckMsg"></p>
 <div class="foot"><a href="index.html#songs">← Все песни</a></div></div>
 <div class="pn-pad"></div>
 <div class="bar" id="bar" hidden><div class="wrap" style="display:block"><div id="tunerBox" hidden><div class="tuner"><div class="tn"><small>Нужно</small><b id="tnT">—</b></div><div class="meter"><div class="zone"></div><div class="mid"></div><span style="left:8px">ниже</span><span style="right:8px">выше</span><div class="nd" id="tnN"></div></div><div class="tn"><small>Вы поёте</small><b id="tnU">—</b></div></div><div id="tnMsg"></div></div></div>
@@ -261,7 +265,7 @@ function capture(a,z,onp){return new Promise((res,rej)=>{ensureMES();const sp=ct
   MES.connect(sp);sp.connect(g);g.connect(ctx.destination);
   AEL.playbackRate=1;AEL.currentTime=a;const go=()=>{on=true;AEL.play().catch(rej)};AEL.onseeked=()=>{AEL.onseeked=null;go()};setTimeout(()=>{if(!on)go()},600);
   const tick=()=>{if(!on){requestAnimationFrame(tick);return}onp&&onp((AEL.currentTime-a)/(z-a));if(AEL.currentTime>=z||AEL.ended){AEL.pause();on=false;try{MES.disconnect(sp);sp.disconnect()}catch(x){}
-      const n=L.reduce((s,x)=>s+x.length,0),m=new Float32Array(n);let o=0;L.forEach((x,k)=>{const y=R[k];for(let i=0;i<x.length;i++)m[o+i]=(x[i]+y[i])/2;o+=x.length});res({x:m,sr:ctx.sampleRate});return}
+      const n=L.reduce((s,x)=>s+x.length,0),mL=new Float32Array(n),mR=new Float32Array(n);let o=0;L.forEach((x,k)=>{mL.set(x,o);mR.set(R[k],o);o+=x.length});res({L:mL,R:mR,sr:ctx.sampleRate});return}
     requestAnimationFrame(tick)};tick()})}
 function rngUI(){let a=+$('aR').value,z=+$('zR').value;if(z<a+1){z=Math.min(DUR,a+1);$('zR').value=z}$('aT').textContent=fmt(a)+(z-a>25?' ':'');$('zT').textContent=fmt(z);
   $('posT').textContent='Длина куска: '+(z-a).toFixed(1)+' с'+(z-a>25?' — лучше короче, до 20 секунд':'')}
@@ -278,7 +282,7 @@ $('mZ').onclick=()=>{if(!AEL)return;$('zR').value=AEL.currentTime.toFixed(1);rng
 $('ana').onclick=async()=>{if(!FB&&!STREAM)return;stopAll();const a=+$('aR').value,z=+$('zR').value;$('aMsg').textContent='Ищу ноты…';$('ana').disabled=true;await new Promise(r=>setTimeout(r,30));
   try{NOTES=await extract(a,z);
     if(NOTES.length<2){$('aMsg').textContent='Не удалось найти мелодию в этом куске. Выберите место, где отчётливо слышен голос.';$('ana').disabled=false;return}
-    CUT={a,z};$('aMsg').textContent='Нашла '+NOTES.length+' нот. Ноты определяются автоматически и могут ошибаться, особенно если музыка громче голоса. Сверьте на слух в режиме «Оригинал» и поправьте неверные кнопкой «Исправить ноты».';
+    CUT={a,z};$('aMsg').textContent='Нашла '+NOTES.length+' нот голоса и '+CHORDS.filter(c=>c.name!=='N').length+' аккордов. '+(STEREO?'Голос отделён от музыки по центру стереозаписи. ':'Запись моно — отделить голос от музыки не получилось, ноты могут путаться с инструментами. ')+'Сверьте на слух в режиме «Оригинал» и поправьте неверные ноты кнопкой «Исправить ноты».';
     $('work').hidden=false;$('bar').hidden=false;MODE='orig';render();$('work').scrollIntoView({behavior:'smooth'})}
   catch(e){$('aMsg').textContent='Что-то пошло не так при разборе. Попробуйте кусок покороче.'}
   $('ana').disabled=false};
@@ -324,22 +328,69 @@ function notesFrom(fr,hop=.01){const med=a=>{const q=[...a].sort((x,y)=>x-y);ret
   return out.filter(q=>q.d>=.1)}
 
 
+// stereo STFT -> centre (vocal) magnitude spectrogram; chord chroma from full mix
+const {fftR:fftR2}=(()=>{function fftR(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],vr=re[i+j+len/2]*cr-im[i+j+len/2]*ci,vi=re[i+j+len/2]*ci+im[i+j+len/2]*cr;
+    re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}return {fftR}})();
+async function spectra(L,R,sr,opt={}){const N=4096,hop=Math.round(sr*.01),H=N/2,win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+  const nF=Math.max(0,Math.floor((L.length-N)/hop));const lr=new Float32Array(N),li=new Float32Array(N),rr=new Float32Array(N),ri=new Float32Array(N);
+  const voc=[],mix=[];const stereo=L!==R;
+  for(let f=0;f<nF;f++){const o=f*hop;for(let i=0;i<N;i++){lr[i]=L[o+i]*win[i];li[i]=0;rr[i]=R[o+i]*win[i];ri[i]=0}
+    fftR2(lr,li);if(stereo)fftR2(rr,ri);
+    const v=new Float32Array(H),m=new Float32Array(H);
+    for(let k=0;k<H;k++){if(!stereo){const a=Math.hypot(lr[k],li[k]);v[k]=a;m[k]=a;continue}
+      const sr_=lr[k]+rr[k],si=li[k]+ri[k],dr=lr[k]-rr[k],di=li[k]-ri[k];const S=Math.hypot(sr_,si)/2,D=Math.hypot(dr,di)/2;
+      m[k]=S+D; // overall
+      const c=S/(S+D+1e-9);v[k]=S*Math.pow(c,opt.p||3)} // centre-weighted
+    voc.push(v);mix.push(m);if(f%150===0)await new Promise(r=>setTimeout(r,0))}
+  return {voc,mix,N,hop,sr}}
+function salienceTrack(spec,N,sr,opt={}){const lo=opt.lo||48,hi=opt.hi||84,step=.1,C=Math.round((hi-lo)/step)+1;const binOf=m=>440*2**((m-69)/12)*N/sr;
+  const frames=spec.map(mag0=>{const mag=mag0.map(x=>Math.pow(x,.6));const sal=new Float32Array(C);
+    for(let c=0;c<C;c++){const m=lo+c*step;let s=0;for(let h=1;h<=8;h++){const b=binOf(m)*h;if(b>=N/2-2)break;const k=Math.floor(b),fr=b-k;const v=Math.max(mag[k]*(1-fr)+mag[k+1]*fr,mag[k-1]*.5,mag[k+2]*.5);s+=v*Math.pow(.8,h-1)}sal[c]=s*(1+.012*(m-lo))}
+    let e=0;for(let k=0;k<mag0.length;k++)e+=mag0[k]*mag0[k];
+    const pk=[];for(let c=1;c<C-1;c++)if(sal[c]>=sal[c-1]&&sal[c]>=sal[c+1])pk.push([c,sal[c]]);pk.sort((a,b)=>b[1]-a[1]);return {e,pk:pk.slice(0,5)}});
+  const allTop=frames.map(f=>f.pk.length?f.pk[0][1]:0).sort((a,b)=>a-b),ref=allTop[Math.floor(allTop.length*.9)]||1;
+  const n=frames.length,U=-1;let prev=[{c:U,s:0,bp:-1}];const path=[];const jump=(a,b)=>{if(a===U||b===U)return .25;const d=Math.abs(a-b)*step;return d<.6?0:.06*d+.12};
+  for(let f=0;f<n;f++){const st=[{c:U,v:opt.uv||.32}];frames[f].pk.forEach(([c,s])=>st.push({c,v:Math.min(1.2,s/ref)}));
+    const cur=st.map(q=>{let best=-1e9,bp=0;prev.forEach((p,j)=>{const sc=p.s-jump(p.c,q.c);if(sc>best){best=sc;bp=j}});return {c:q.c,s:best+q.v,bp}});path.push(cur);prev=cur}
+  let j=0,b=-1e9;prev.forEach((p,i)=>{if(p.s>b){b=p.s;j=i}});const out=new Array(n);for(let f=n-1;f>=0;f--){const q=path[f][j];out[f]=q.c===U?null:lo+q.c*step;j=q.bp}return out}
+const CH_N=['до','до♯','ре','ми♭','ми','фа','фа♯','соль','ля♭','ля','си♭','си'];
+const CH_L=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+function chords(spec,N,sr,hopS){// chroma per frame, smoothed 0.4s, template match + viterbi
+  const nF=spec.length,chroma=spec.map(mag=>{const c=new Float32Array(12);for(let k=2;k<mag.length;k++){const f=k*sr/N;if(f<65||f>2100)continue;const m=69+12*Math.log2(f/440);const pc=((Math.round(m)%12)+12)%12;c[pc]+=Math.pow(mag[k],.5)}return c});
+  const W=Math.round(.4/hopS),sm=chroma.map((_,i)=>{const s=new Float32Array(12);for(let j=Math.max(0,i-W);j<=Math.min(nF-1,i+W);j++)for(let q=0;q<12;q++)s[q]+=chroma[j][q];let n=Math.hypot(...s)||1;return s.map(x=>x/n)});
+  const T=[];for(let r=0;r<12;r++){for(const [q,nm] of [[[0,4,7],''],[[0,3,7],'m']]){const t=new Float32Array(12);q.forEach(d=>t[(r+d)%12]=1);const n=Math.hypot(...t);T.push({n:CH_L[r]+nm,r,minor:nm==='m',t:t.map(x=>x/n)})}}
+  T.push({n:'N',t:new Float32Array(12).fill(1/Math.sqrt(12))});
+  const sc=sm.map(c=>T.map(t=>{let s=0;for(let q=0;q<12;q++)s+=c[q]*t.t[q];return t.n==='N'?s*.5:s}));
+  // viterbi with switch penalty
+  const K=T.length,pen=.12;let prev=new Float32Array(K),bp=[];for(let f=0;f<nF;f++){const cur=new Float32Array(K),b=new Int16Array(K);let bestP=0;for(let k=1;k<K;k++)if(prev[k]>prev[bestP])bestP=k;
+    for(let k=0;k<K;k++){const stay=prev[k],sw=prev[bestP]-pen;if(stay>=sw){cur[k]=stay+sc[f][k];b[k]=k}else{cur[k]=sw+sc[f][k];b[k]=bestP}}bp.push(b);prev=cur}
+  let k=0;for(let q=1;q<K;q++)if(prev[q]>prev[k])k=q;const lab=new Array(nF);for(let f=nF-1;f>=0;f--){lab[f]=k;k=bp[f][k]}
+  const segs=[];lab.forEach((k,f)=>{const t=f*hopS;const s=segs[segs.length-1];if(s&&s.k===k)s.e=t+hopS;else segs.push({k,t,e:t+hopS})});
+  return segs.filter(s=>s.e-s.t>=.35).map(s=>({name:T[s.k].n,r:T[s.k].r,minor:T[s.k].minor,t:s.t,e:s.e}))}
+
+
+let CHORDS=[],STEREO=true;
 async function extract(a,z){
-  let mono,sr0;
-  if(FB){sr0=FB.sampleRate;const i0=Math.floor(a*sr0),i1=Math.min(FB.length,Math.floor(z*sr0));const L=FB.getChannelData(0).subarray(i0,i1),R=FB.numberOfChannels>1?FB.getChannelData(1).subarray(i0,i1):L;
-    mono=new Float32Array(i1-i0);for(let i=0;i<mono.length;i++)mono[i]=(L[i]+R[i])/2}
-  else{$('aMsg').textContent='Слушаю кусок… (телефон не может разобрать этот файл сразу, поэтому сайт прослушивает его в реальном времени)';
-    const c=await capture(a,z,p=>{$('aMsg').textContent='Слушаю кусок… '+Math.min(99,Math.round(p*100))+'%'});mono=c.x;sr0=c.sr;$('aMsg').textContent='Ищу ноты…'}
-  const n=mono.length,SR=22050,oc=new OfflineAudioContext(1,Math.ceil(n*SR/sr0),SR);
-  const b=oc.createBuffer(1,n,sr0);b.getChannelData(0).set(mono);
-  const s=oc.createBufferSource();s.buffer=b;const hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4500;
-  s.connect(hp);hp.connect(lp);lp.connect(oc.destination);s.start();const x=(await oc.startRendering()).getChannelData(0);
+  let L,R,sr0;
+  if(FB){sr0=FB.sampleRate;const i0=Math.floor(a*sr0),i1=Math.min(FB.length,Math.floor(z*sr0));L=FB.getChannelData(0).subarray(i0,i1);R=FB.numberOfChannels>1?FB.getChannelData(1).subarray(i0,i1):L}
+  else{$('aMsg').textContent='Слушаю кусок…';const c=await capture(a,z,p=>{$('aMsg').textContent='Слушаю кусок… '+Math.min(99,Math.round(p*100))+'%'});L=c.L;R=c.R;sr0=c.sr}
+  $('aMsg').textContent='Отделяю голос от музыки…';await new Promise(r=>setTimeout(r,20));
+  const n=L.length,SR=22050,oc=new OfflineAudioContext(2,Math.ceil(n*SR/sr0),SR);
+  const b=oc.createBuffer(2,n,sr0);b.getChannelData(0).set(L);b.getChannelData(1).set(R);
+  const s=oc.createBufferSource();s.buffer=b;const hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=60;s.connect(hp);hp.connect(oc.destination);s.start();
+  const rb=await oc.startRendering(),xL=rb.getChannelData(0),xR=rb.getChannelData(1);
+  // is it really stereo?
+  let dd=0,ss=0;for(let i=0;i<xL.length;i+=7){const d=xL[i]-xR[i],m=xL[i]+xR[i];dd+=d*d;ss+=m*m}STEREO=dd>ss*.004;
+  const S=await spectra(xL,STEREO?xR:xL,SR);
+  $('aMsg').textContent='Ищу ноты голоса и аккорды…';await new Promise(r=>setTimeout(r,20));
   const rg=VOICE==='m'?{lo:45,hi:72}:{lo:55,hi:86};
-  return notesFrom(await melody(x,SR,rg))}
-let VOICE='f';
+  CHORDS=chords(S.mix,S.N,SR,S.hop/SR);
+  return notesFrom(salienceTrack(STEREO?S.voc:S.mix,S.N,SR,rg))}
+let VOICE='f',WITHCH=true;
 // ---------- render ----------
 const MODES={orig:{t:'Оригинал',btn:'▶ Слушать',h:'Звучит выбранный кусок песни, ноты подсвечиваются. Замедлить можно кнопками 80% и 60% — высота не меняется.'},
- piano:{t:'Ноты на пианино',btn:'▶ Сыграть ноты',h:'Найденная мелодия звучит на пианино — без музыки и голоса, чтобы было слышно каждую ноту.'},
+ piano:{t:'Ноты на пианино',btn:'▶ Сыграть ноты',h:'Найденная мелодия голоса звучит на пианино, тихо — вместе с аккордами музыки. Так слышно каждую ноту без шума записи.'},
  notes:{t:'🎤 Нота за нотой',mic:1,btn:'▶ Послушать',h:'Тюнер: слушаете ноту и тянете её голосом. «Нужно» — какую ноту петь, стрелка показывает, где вы. Держите стрелку в зелёной зоне — и тюнер перейдёт к следующей ноте. Можно нажать на любую ноту, чтобы начать с неё.'},
  check:{t:'🎤 Проверка',mic:1,btn:'▶ Петь с записью',h:'Звучит кусок песни, вы поёте вместе с ним. Тюнер подсказывает по ходу, а в конце ноты окрасятся: зелёные — попали, жёлтые — почти, красные — мимо. Пойте в наушниках.'}};
 function render(){
@@ -348,12 +399,19 @@ function render(){
   $('hint').textContent=MODES[MODE].h;
   $('pSpeed').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===SPD)));
   // lines: break on pauses >0.35s or every 8 notes
-  LINES=[];let ln=[];NOTES.forEach((n,i)=>{const pr=NOTES[i-1];if(ln.length&&(n.t-(pr.t+pr.d)>.35||ln.length>=8)){LINES.push(ln);ln=[]}ln.push(i)});if(ln.length)LINES.push(ln);
+  LINES=[];let ln=[];NOTES.forEach((n,i)=>{const pr=NOTES[i-1];if(ln.length&&(n.t-(pr.t+pr.d)>.35||ln.length>=6)){LINES.push(ln);ln=[]}ln.push(i)});if(ln.length)LINES.push(ln);
   const ps=NOTES.map(n=>n.p),lo=Math.min(...ps),hi=Math.max(...ps),step=Math.min(7,70/Math.max(1,hi-lo));
   $('stairs').innerHTML=LINES.map(L=>`<div class="ln">${L.map(i=>{const n=NOTES[i];return `<button class="sy" data-i="${i}" style="margin-bottom:${Math.round((n.p-lo)*step)}px;flex:${Math.max(.15,n.d)} 1 0"><span>${nm(n.p)}</span><i></i></button>`}).join('')}</div>`).join('');
   $('stairs').querySelectorAll('.sy').forEach(b=>b.onclick=()=>tapNote(+b.dataset.i));
   if(!MODES[MODE].mic&&mic)micOff();micUI();
+  $('vH').hidden=false;const CH=CHORDS.filter(c=>c.name!=='N');$('chBox').hidden=!CH.length;
+  $('chs').innerHTML=CH.map((c,i)=>`<button data-c="${i}">${esc(c.name)}<small>${fmt(c.t)}</small></button>`).join('');
+  $('chs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();playChord(CH[+b.dataset.c],ctx.currentTime+.02,1.4,1)});
   $('ckOut').innerHTML='';if(PN.open)pnRender()}
+function chordNotes(c){const r=c.r,base=48+((r-0+12)%12);const th=c.minor?3:4;return [base-12,base,base+th,base+7]}
+function playChord(c,t,d,v){if(!c||c.name==='N')return;chordNotes(c).forEach((m,i)=>key(m,t,d,(i?.16:.26)*v))}
+function markChord(t){const CH=CHORDS.filter(c=>c.name!=='N');const i=CH.findIndex(c=>t>=c.t&&t<c.e);$('chs').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i))}
+$('wch').onchange=e=>{WITHCH=e.target.checked};
 $('pSpeed').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopAll();SPD=+b.dataset.v;render()};
 let lastOn=-1,sel=0,editing=false,edSel=-1;
 function mark(i){$('stairs').querySelectorAll('.sy').forEach(e=>{const k=+e.dataset.i;e.classList.toggle('on',k===i);e.classList.toggle('past',i>=0&&k<i)});lastOn=i}
@@ -377,12 +435,12 @@ $('play').onclick=()=>{if($('play').dataset.mic){enableMic();return}
   if(MODE==='notes'){tapNote(Math.min(sel,NOTES.length-1));return}
   playing=true;FR=[];$('ckOut').innerHTML='';$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.remove('ok','close','bad','miss'));$('play').textContent='■ Стоп';
   const now=ctx.currentTime;
-  if(MODE==='piano'){T0=now+.3;NOTES.forEach(n=>key(n.p,T0+n.t/SPD,Math.max(.2,n.d/SPD),.42));
+  if(MODE==='piano'){T0=now+.3;NOTES.forEach(n=>key(n.p,T0+n.t/SPD,Math.max(.2,n.d/SPD),.42));if(WITHCH)CHORDS.filter(c=>c.name!=='N').forEach(c=>{for(let t=c.t;t<c.e-.05;t+=1.2)playChord(c,T0+t/SPD,Math.min(1.2,c.e-t)/SPD,.7)});
     const end=T0+(NOTES[NOTES.length-1].t+NOTES[NOTES.length-1].d)/SPD+.3;
-    const f=()=>{if(!playing)return;const t=(ctx.currentTime-T0)*SPD;mark(noteAtT(t));if(ctx.currentTime>end){finish();return}raf=requestAnimationFrame(f)};f();return}
+    const f=()=>{if(!playing)return;const t=(ctx.currentTime-T0)*SPD;mark(noteAtT(t));markChord(t);if(ctx.currentTime>end){finish();return}raf=requestAnimationFrame(f)};f();return}
   // orig / check: original audio
   if(MES&&ctx.state!=='running')ctx.resume();AEL.playbackRate=SPD;AEL.currentTime=CUT.a;AEL.play().catch(()=>{$('you').textContent='Нажмите ещё раз, чтобы включить звук'});
-  const f=()=>{if(!playing)return;const t=AEL.currentTime-CUT.a;mark(noteAtT(t));
+  const f=()=>{if(!playing)return;const t=AEL.currentTime-CUT.a;mark(noteAtT(t));markChord(t);
     if(MODE==='check'&&mic)micTick();
     if(AEL.currentTime>=CUT.z||AEL.ended){AEL.pause();finish();return}raf=requestAnimationFrame(f)};f()};
 function finish(){playing=false;cancelAnimationFrame(raf);clearMarks();$('play').textContent='↻ Ещё раз';
