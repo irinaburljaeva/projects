@@ -236,16 +236,34 @@ function align(T,G,shift){// T target pitches, G sung segments
 
 
 // ---------- load ----------
+let DUR=0,STREAM=false,MES=null,REC=null;
+function mkEl(url,isVideo){const el=document.createElement(isVideo?'video':'audio');el.src=url;el.preload='auto';el.setAttribute('playsinline','');el.playsInline=true;el.preservesPitch=true;el.webkitPreservesPitch=true;el.style.display='none';document.body.appendChild(el);return el}
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;ac();stopAll();
-  $('fMsg').textContent='Открываю файл…';
-  try{const ab=await f.arrayBuffer();FB=await new Promise((ok,no)=>ctx.decodeAudioData(ab.slice(0),ok,no));
-    if(URL0)URL.revokeObjectURL(URL0);URL0=URL.createObjectURL(f);AEL=new Audio(URL0);AEL.preload='auto';AEL.setAttribute('playsinline','');AEL.preservesPitch=true;AEL.webkitPreservesPitch=true;
-    $('fMsg').textContent='';$('fName').textContent=f.name+' · '+fmt(FB.duration);$('cut').hidden=false;$('work').hidden=true;$('bar').hidden=true;NOTES=[];$('stairs').innerHTML='';
-    const D=FB.duration;['aR','zR'].forEach(i=>{$(i).max=D.toFixed(1)});$('aR').value=0;$('zR').value=Math.min(D,15).toFixed(1);rngUI();
-    $('cut').scrollIntoView({behavior:'smooth'})}
-  catch(err){$('fMsg').textContent='Не получилось открыть файл. Попробуйте другой формат (mp3, m4a или видео mp4).'}
-  e.target.value=''};
-function rngUI(){let a=+$('aR').value,z=+$('zR').value;if(z<a+1){z=Math.min(FB.duration,a+1);$('zR').value=z}$('aT').textContent=fmt(a)+(z-a>25?' ':'');$('zT').textContent=fmt(z);
+  $('fMsg').textContent='Открываю файл…';FB=null;STREAM=false;MES=null;
+  if(AEL){try{AEL.pause();AEL.remove()}catch(x){}}
+  if(URL0)URL.revokeObjectURL(URL0);URL0=URL.createObjectURL(f);
+  const isVideo=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name);
+  // 1) try full decode (fast, precise); big videos often fail on phones
+  if(f.size<60e6){try{const ab=await f.arrayBuffer();FB=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})}catch(err){FB=null}}
+  AEL=mkEl(URL0,isVideo);
+  if(!FB){// 2) fallback: play through the media element and listen in real time
+    const ok=await new Promise(r=>{let done=false;const fin=v=>{if(!done){done=true;r(v)}};AEL.onloadedmetadata=()=>fin(isFinite(AEL.duration)&&AEL.duration>0);AEL.onerror=()=>fin(false);setTimeout(()=>fin(isFinite(AEL.duration)&&AEL.duration>0),8000);AEL.load()});
+    if(!ok){$('fMsg').textContent='Этот файл телефон открыть не может. Попробуйте другой: mp3, m4a (диктофон) или обычное видео с камеры.';e.target.value='';return}
+    STREAM=true}
+  DUR=FB?FB.duration:AEL.duration;
+  $('fMsg').textContent='';$('fName').textContent=f.name+' · '+fmt(DUR);$('cut').hidden=false;$('work').hidden=true;$('bar').hidden=true;NOTES=[];$('stairs').innerHTML='';
+  ['aR','zR'].forEach(i=>{$(i).max=DUR.toFixed(1)});$('aR').value=0;$('zR').value=Math.min(DUR,15).toFixed(1);rngUI();
+  $('cut').scrollIntoView({behavior:'smooth'});e.target.value=''};
+// real-time capture of a fragment through the media element
+function ensureMES(){if(MES)return;MES=ctx.createMediaElementSource(AEL);MES.connect(master)}
+function capture(a,z,onp){return new Promise((res,rej)=>{ensureMES();const sp=ctx.createScriptProcessor(4096,2,1),g=ctx.createGain();g.gain.value=0;
+  const L=[],R=[];let on=false;sp.onaudioprocess=ev=>{if(!on)return;const i=ev.inputBuffer;L.push(new Float32Array(i.getChannelData(0)));R.push(new Float32Array(i.numberOfChannels>1?i.getChannelData(1):i.getChannelData(0)))};
+  MES.connect(sp);sp.connect(g);g.connect(ctx.destination);
+  AEL.playbackRate=1;AEL.currentTime=a;const go=()=>{on=true;AEL.play().catch(rej)};AEL.onseeked=()=>{AEL.onseeked=null;go()};setTimeout(()=>{if(!on)go()},600);
+  const tick=()=>{if(!on){requestAnimationFrame(tick);return}onp&&onp((AEL.currentTime-a)/(z-a));if(AEL.currentTime>=z||AEL.ended){AEL.pause();on=false;try{MES.disconnect(sp);sp.disconnect()}catch(x){}
+      const n=L.reduce((s,x)=>s+x.length,0),m=new Float32Array(n);let o=0;L.forEach((x,k)=>{const y=R[k];for(let i=0;i<x.length;i++)m[o+i]=(x[i]+y[i])/2;o+=x.length});res({x:m,sr:ctx.sampleRate});return}
+    requestAnimationFrame(tick)};tick()})}
+function rngUI(){let a=+$('aR').value,z=+$('zR').value;if(z<a+1){z=Math.min(DUR,a+1);$('zR').value=z}$('aT').textContent=fmt(a)+(z-a>25?' ':'');$('zT').textContent=fmt(z);
   $('posT').textContent='Длина куска: '+(z-a).toFixed(1)+' с'+(z-a>25?' — лучше короче, до 20 секунд':'')}
 $('pWho').onclick=e=>{const b=e.target.closest('button');if(!b)return;VOICE=b.dataset.w;$('pWho').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
 $('aR').oninput=rngUI;$('zR').oninput=rngUI;
@@ -253,11 +271,11 @@ let cutPlaying=false,cutRaf=0;
 $('pCut').onclick=()=>{if(!AEL)return;if(cutPlaying){AEL.pause();cutPlaying=false;$('pCut').textContent='▶ Прослушать кусок';return}
   stopAll();AEL.playbackRate=1;AEL.currentTime=+$('aR').value;AEL.play().catch(()=>{});cutPlaying=true;$('pCut').textContent='■ Стоп';
   const f=()=>{if(!cutPlaying)return;$('posT').textContent='Сейчас: '+fmt(AEL.currentTime);if(AEL.currentTime>=+$('zR').value||AEL.ended){AEL.pause();cutPlaying=false;$('pCut').textContent='▶ Прослушать кусок';rngUI();return}cutRaf=requestAnimationFrame(f)};f()};
-$('mA').onclick=()=>{if(!AEL)return;$('aR').value=AEL.currentTime.toFixed(1);if(+$('zR').value<+$('aR').value+1)$('zR').value=Math.min(FB.duration,+$('aR').value+10).toFixed(1);rngUI()};
+$('mA').onclick=()=>{if(!AEL)return;$('aR').value=AEL.currentTime.toFixed(1);if(+$('zR').value<+$('aR').value+1)$('zR').value=Math.min(DUR,+$('aR').value+10).toFixed(1);rngUI()};
 $('mZ').onclick=()=>{if(!AEL)return;$('zR').value=AEL.currentTime.toFixed(1);rngUI()};
 
 // ---------- melody extraction ----------
-$('ana').onclick=async()=>{if(!FB)return;stopAll();const a=+$('aR').value,z=+$('zR').value;$('aMsg').textContent='Ищу ноты…';$('ana').disabled=true;await new Promise(r=>setTimeout(r,30));
+$('ana').onclick=async()=>{if(!FB&&!STREAM)return;stopAll();const a=+$('aR').value,z=+$('zR').value;$('aMsg').textContent='Ищу ноты…';$('ana').disabled=true;await new Promise(r=>setTimeout(r,30));
   try{NOTES=await extract(a,z);
     if(NOTES.length<2){$('aMsg').textContent='Не удалось найти мелодию в этом куске. Выберите место, где отчётливо слышен голос.';$('ana').disabled=false;return}
     CUT={a,z};$('aMsg').textContent='Нашла '+NOTES.length+' нот. Ноты определяются автоматически и могут ошибаться, особенно если музыка громче голоса. Сверьте на слух в режиме «Оригинал» и поправьте неверные кнопкой «Исправить ноты».';
@@ -307,10 +325,13 @@ function notesFrom(fr,hop=.01){const med=a=>{const q=[...a].sort((x,y)=>x-y);ret
 
 
 async function extract(a,z){
-  const sr0=FB.sampleRate,i0=Math.floor(a*sr0),i1=Math.min(FB.length,Math.floor(z*sr0)),n=i1-i0;
-  const L=FB.getChannelData(0).subarray(i0,i1),R=FB.numberOfChannels>1?FB.getChannelData(1).subarray(i0,i1):L;
-  const SR=22050,oc=new OfflineAudioContext(1,Math.ceil(n*SR/sr0),SR);
-  const b=oc.createBuffer(1,n,sr0),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(L[i]+R[i])/2;
+  let mono,sr0;
+  if(FB){sr0=FB.sampleRate;const i0=Math.floor(a*sr0),i1=Math.min(FB.length,Math.floor(z*sr0));const L=FB.getChannelData(0).subarray(i0,i1),R=FB.numberOfChannels>1?FB.getChannelData(1).subarray(i0,i1):L;
+    mono=new Float32Array(i1-i0);for(let i=0;i<mono.length;i++)mono[i]=(L[i]+R[i])/2}
+  else{$('aMsg').textContent='Слушаю кусок… (телефон не может разобрать этот файл сразу, поэтому сайт прослушивает его в реальном времени)';
+    const c=await capture(a,z,p=>{$('aMsg').textContent='Слушаю кусок… '+Math.min(99,Math.round(p*100))+'%'});mono=c.x;sr0=c.sr;$('aMsg').textContent='Ищу ноты…'}
+  const n=mono.length,SR=22050,oc=new OfflineAudioContext(1,Math.ceil(n*SR/sr0),SR);
+  const b=oc.createBuffer(1,n,sr0);b.getChannelData(0).set(mono);
   const s=oc.createBufferSource();s.buffer=b;const hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4500;
   s.connect(hp);hp.connect(lp);lp.connect(oc.destination);s.start();const x=(await oc.startRendering()).getChannelData(0);
   const rg=VOICE==='m'?{lo:45,hi:72}:{lo:55,hi:86};
@@ -360,7 +381,7 @@ $('play').onclick=()=>{if($('play').dataset.mic){enableMic();return}
     const end=T0+(NOTES[NOTES.length-1].t+NOTES[NOTES.length-1].d)/SPD+.3;
     const f=()=>{if(!playing)return;const t=(ctx.currentTime-T0)*SPD;mark(noteAtT(t));if(ctx.currentTime>end){finish();return}raf=requestAnimationFrame(f)};f();return}
   // orig / check: original audio
-  AEL.playbackRate=SPD;AEL.currentTime=CUT.a;AEL.play().catch(()=>{$('you').textContent='Нажмите ещё раз, чтобы включить звук'});
+  if(MES&&ctx.state!=='running')ctx.resume();AEL.playbackRate=SPD;AEL.currentTime=CUT.a;AEL.play().catch(()=>{$('you').textContent='Нажмите ещё раз, чтобы включить звук'});
   const f=()=>{if(!playing)return;const t=AEL.currentTime-CUT.a;mark(noteAtT(t));
     if(MODE==='check'&&mic)micTick();
     if(AEL.currentTime>=CUT.z||AEL.ended){AEL.pause();finish();return}raf=requestAnimationFrame(f)};f()};
