@@ -136,6 +136,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .pn .pnh{flex-wrap:wrap}.pn .pill button{padding:0 11px;font-size:14px}
 .keys.narrow .wk{width:28px;font-size:10px;padding-bottom:6px}.keys.narrow .bk{width:18px;font-size:0;right:-10px!important}.keys.narrow .wk small{font-size:8px}
 .wk.nx{background:#ffb8a8!important}
+.pill.big2 button{min-height:46px;font-size:16px;padding:0 16px}
+#phr button{min-width:44px;font:700 16px Rubik,sans-serif}#phr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stairs[hidden],#phrBox[hidden]{display:none!important}
 .lead{font-size:17px;line-height:1.45;margin:4px 0 14px}
 .upl{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:26px;background:var(--acc);color:#fff;font:700 18px Rubik,sans-serif;cursor:pointer}
 .upl input{position:absolute;opacity:0;width:1px;height:1px}
@@ -177,14 +180,16 @@ button{font:inherit;cursor:pointer;color:inherit}
 </div></section>
 
 <section class="card" id="work" hidden><div class="wrap">
-<h2>2. Учим ноты</h2>
-<div class="modes" id="modes"></div>
+<h2>2. Учимся</h2>
+<div class="pill big2" id="pTab"><button data-t="sing">🎤 Учимся петь</button><button data-t="play">🎹 Учимся играть</button></div>
+<div id="phrBox"><p class="vsmall" style="margin-top:12px">Фраза:</p><div class="chs" id="phr"></div></div>
+<div class="modes" id="modes" style="margin-top:10px"></div>
 <p class="hint" id="hint"></p>
-<div class="row" style="margin-top:6px"><div class="pill" id="pSpeed"><button data-v="1">100%</button><button data-v=".8">80%</button><button data-v=".6">60%</button></div><button class="sec2" id="edit">✎ Исправить ноты</button><label class="tg"><input type="checkbox" id="wch" checked> аккорды на пианино</label></div>
+<div class="row" style="margin-top:6px"><div class="pill" id="pSpeed"><button data-v="1">100%</button><button data-v=".8">80%</button><button data-v=".6">60%</button></div><button class="sec2" id="edit">✎ Исправить ноты</button></div>
 <div class="editbar" id="editbar" hidden>Нажмите на ноту, затем: <button data-e="-1">− полутон</button><button data-e="1">+ полутон</button><button data-e="del">Удалить</button><button data-e="done">Готово</button></div>
 </div></section>
 
-<div class="wrap"><div class="you" id="you"></div><h3 class="sub" id="vH" hidden>Голос — ноты мелодии</h3><div class="stairs" id="stairs"></div><div id="chBox" hidden><h3 class="sub">Музыка — аккорды</h3><p class="vsmall">Под названием аккорда — его ноты: их нажимают вместе правой рукой. Нажмите на аккорд — он прозвучит, а на пианино подсветятся нужные клавиши. Во время прослушивания подсвечивается текущий аккорд.</p><div class="chs" id="chs"></div></div><div id="ckOut"></div><p class="msg" id="ckMsg"></p>
+<div class="wrap"><div class="you" id="you"></div><div class="stairs" id="stairs"></div><div id="chBox" hidden><p class="vsmall">Под названием аккорда — его ноты: их нажимают вместе правой рукой. Нажмите на аккорд — он прозвучит, а на пианино подсветятся нужные клавиши.</p><div class="chs" id="chs"></div></div><div id="ckOut"></div><p class="msg" id="ckMsg"></p>
 <div class="foot"><a href="index.html#songs">← Все песни</a></div></div>
 <div class="pn-pad"></div>
 <div class="bar" id="bar" hidden><div class="wrap" style="display:block"><div id="tunerBox" hidden><div class="tuner"><div class="tn"><small>Нужно</small><b id="tnT">—</b></div><div class="meter"><div class="zone"></div><div class="mid"></div><span style="left:8px">ниже</span><span style="right:8px">выше</span><div class="nd" id="tnN"></div></div><div class="tn"><small>Вы поёте</small><b id="tnU">—</b></div></div><div id="tnMsg"></div></div></div>
@@ -324,8 +329,8 @@ $('mZ').onclick=()=>{if(!AEL)return;$('zR').value=AEL.currentTime.toFixed(1);rng
 $('ana').onclick=async()=>{if(!FB&&!STREAM)return;stopAll();const a=+$('aR').value,z=+$('zR').value;$('aMsg').textContent='Ищу ноты…';$('ana').disabled=true;await new Promise(r=>setTimeout(r,30));
   try{NOTES=await extract(a,z);
     if(NOTES.length<2){$('aMsg').textContent='Не удалось найти мелодию в этом куске. Выберите место, где отчётливо слышен голос.';$('ana').disabled=false;return}
-    CUT={a,z};$('aMsg').textContent='Нашла '+NOTES.length+' нот голоса и '+CHORDS.filter(c=>c.name!=='N').length+' аккордов. '+(STEREO?'Голос отделён от музыки по центру стереозаписи. ':'Запись моно — отделить голос от музыки не получилось, ноты могут путаться с инструментами. ')+'Сверьте на слух в режиме «Оригинал» и поправьте неверные ноты кнопкой «Исправить ноты».';
-    $('work').hidden=false;$('bar').hidden=false;MODE='orig';render();$('work').scrollIntoView({behavior:'smooth'})}
+    CUT={a,z};$('aMsg').textContent='Нашла '+NOTES.length+' нот голоса и '+cleanChords().length+' аккордов. '+(STEREO?'Голос отделён от музыки по центру стереозаписи. ':'Запись моно — отделить голос от музыки не получилось, ноты могут путаться с инструментами. ')+'Сверьте на слух в режиме «Оригинал» и поправьте неверные ноты кнопкой «Исправить ноты».';
+    $('work').hidden=false;$('bar').hidden=false;MODE='orig';TAB='sing';PI=0;buildPhrases();sel=0;render();$('work').scrollIntoView({behavior:'smooth'})}
   catch(e){$('aMsg').textContent='Что-то пошло не так при разборе. Попробуйте кусок покороче.'}
   $('ana').disabled=false};
 let CUT={a:0,z:0};
@@ -429,27 +434,51 @@ async function extract(a,z){
   const rg=VOICE==='m'?{lo:45,hi:72}:{lo:55,hi:86};
   CHORDS=chords(S.mix,S.N,SR,S.hop/SR);
   return notesFrom(salienceTrack(STEREO?S.voc:S.mix,S.N,SR,rg))}
-let VOICE='f',WITHCH=true;
+let VOICE='f';
 // ---------- render ----------
-const MODES={orig:{t:'Оригинал',btn:'▶ Слушать',h:'Звучит выбранный кусок песни, ноты подсвечиваются. Замедлить можно кнопками 80% и 60% — высота не меняется.'},
- piano:{t:'Ноты на пианино',btn:'▶ Сыграть ноты',h:'Найденная мелодия голоса звучит на пианино, тихо — вместе с аккордами музыки. Так слышно каждую ноту без шума записи.'},
- notes:{t:'🎤 Нота за нотой',mic:1,btn:'▶ Послушать',h:'Тюнер: слушаете ноту и тянете её голосом. «Нужно» — какую ноту петь, стрелка показывает, где вы. Держите стрелку в зелёной зоне — и тюнер перейдёт к следующей ноте. Можно нажать на любую ноту, чтобы начать с неё.'},
- check:{t:'🎤 Проверка',mic:1,btn:'▶ Петь с записью',h:'Звучит кусок песни, вы поёте вместе с ним. Тюнер подсказывает по ходу, а в конце ноты окрасятся: зелёные — попали, жёлтые — почти, красные — мимо. Пойте в наушниках.'}};
+const MODES={
+ orig:{tab:'sing',t:'Оригинал',btn:'▶ Слушать фразу',h:'Звучит эта фраза из песни, ноты подсвечиваются. Слушайте 2–3 раза. Замедлить можно кнопками 80% и 60% — высота не меняется.'},
+ piano:{tab:'sing',t:'Мелодия на пианино',btn:'▶ Сыграть мелодию',h:'Мелодия фразы звучит на пианино, без музыки — так слышно каждую ноту. Нажмите на ноту, чтобы послушать её отдельно.'},
+ echo:{tab:'sing',t:'Эхо',btn:'▶ Повторять за мной',h:'Пианино играет мелодию фразы, потом пауза такой же длины — повторите её голосом.'},
+ notes:{tab:'sing',t:'🎤 Нота за нотой',mic:1,btn:'▶ Послушать',h:'Тюнер: слушаете ноту и тянете её голосом. Держите стрелку в зелёной зоне — и тюнер перейдёт к следующей ноте фразы.'},
+ check:{tab:'sing',t:'🎤 Проверка',mic:1,btn:'▶ Петь с песней',h:'Звучит фраза из песни, вы поёте вместе с ней. В конце ноты окрасятся: зелёные — попали, жёлтые — почти, красные — мимо. Пойте в наушниках.'},
+ mix:{tab:'play',t:'Песня + аккорды',btn:'▶ Слушать с аккордами',h:'Звучит песня, а поверх неё — найденные аккорды на пианино. Так слышно, верно ли они подобраны: если аккорд «режет» слух, он определился неточно.'},
+ chords:{tab:'play',t:'Только аккорды',btn:'▶ Сыграть аккорды',h:'Аккорды звучат на пианино в ритме песни, без записи. Следите за подсветкой — какой аккорд и когда меняется.'},
+ self:{tab:'play',t:'Играю сам',btn:'▶ Играть с песней',h:'Звучит песня, а на пианино подсвечиваются клавиши текущего аккорда. Нажимайте их вместе с песней. Начните с замедления 60%.'}};
+let TAB='sing',PI=0,PH=[];
+const modesOfTab=t=>Object.keys(MODES).filter(k=>MODES[k].tab===t);
+function buildPhrases(){PH=[];let cur=[];NOTES.forEach((n,i)=>{const pr=NOTES[i-1];if(cur.length&&(n.t-(pr.t+pr.d)>.38||cur.length>=10)){PH.push(cur);cur=[]}cur.push(i)});if(cur.length)PH.push(cur);
+  // glue tiny phrases to neighbours
+  for(let k=0;k<PH.length;k++)if(PH[k].length<3&&PH.length>1){const j=k>0?k-1:k+1;PH[j]=k>0?PH[j].concat(PH[k]):PH[k].concat(PH[j]);PH.splice(k>0?k:j,1);k--}
+  PH=PH.map(ix=>({ix,t0:Math.max(0,NOTES[ix[0]].t-.15),t1:NOTES[ix[ix.length-1]].t+NOTES[ix[ix.length-1]].d+.2}));if(PI>=PH.length)PI=0}
+const phr=()=>PH[PI]||{ix:NOTES.map((_,i)=>i),t0:0,t1:CUT.z-CUT.a};
+const PN_=()=>phr().ix.map(i=>NOTES[i]);
+// chord list: merge short / repeated
+function cleanChords(){const out=[];CHORDS.filter(c=>c.name!=='N').forEach(c=>{const p=out[out.length-1];if(p&&p.name===c.name&&c.t-p.e<.3)p.e=c.e;else if(c.e-c.t<.55&&p)p.e=c.e;else out.push({...c})});return out}
+let CHL_=[];
 function render(){
-  $('modes').innerHTML=Object.keys(MODES).map((k,i)=>`<button data-m="${k}" aria-pressed="${k===MODE}">${i+1}. ${MODES[k].t}</button>`).join('');
+  $('pTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===TAB)));
+  if(MODES[MODE].tab!==TAB)MODE=modesOfTab(TAB)[0];
+  $('modes').innerHTML=modesOfTab(TAB).map((k,i)=>`<button data-m="${k}" aria-pressed="${k===MODE}">${i+1}. ${MODES[k].t}</button>`).join('');
   $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopAll();MODE=b.dataset.m;render()});
   $('hint').textContent=MODES[MODE].h;
   $('pSpeed').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===SPD)));
-  // lines: break on pauses >0.35s or every 8 notes
-  LINES=[];let ln=[];NOTES.forEach((n,i)=>{const pr=NOTES[i-1];if(ln.length&&(n.t-(pr.t+pr.d)>.35||ln.length>=6)){LINES.push(ln);ln=[]}ln.push(i)});if(ln.length)LINES.push(ln);
-  const ps=NOTES.map(n=>n.p),lo=Math.min(...ps),hi=Math.max(...ps),step=Math.min(7,70/Math.max(1,hi-lo));
-  $('stairs').innerHTML=LINES.map(L=>`<div class="ln">${L.map(i=>{const n=NOTES[i];return `<button class="sy" data-i="${i}" style="margin-bottom:${Math.round((n.p-lo)*step)}px;flex:${Math.max(.15,n.d)} 1 0"><span>${nm(n.p)}</span><i></i></button>`}).join('')}</div>`).join('');
+  $('phrBox').hidden=TAB!=='sing';$('edit').hidden=TAB!=='sing'||editing;
+  $('phr').innerHTML=PH.map((p,i)=>`<button data-p="${i}" class="${i===PI?'on':''}">${i+1}</button>`).join('');
+  $('phr').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopAll();PI=+b.dataset.p;sel=PH[PI].ix[0];render()});
+  // stairs: only current phrase, in sing tab
+  $('stairs').hidden=TAB!=='sing';
+  const ix=phr().ix,ps=ix.map(i=>NOTES[i].p),lo=Math.min(...ps),hi=Math.max(...ps),step=Math.min(9,90/Math.max(1,hi-lo));
+  const half=Math.ceil(ix.length/2),rows=ix.length>6?[ix.slice(0,half),ix.slice(half)]:[ix];
+  $('stairs').innerHTML=rows.map(L=>`<div class="ln">${L.map(i=>{const n=NOTES[i];return `<button class="sy" data-i="${i}" style="margin-bottom:${Math.round((n.p-lo)*step)}px;flex:${Math.max(.2,n.d)} 1 0"><span>${nm(n.p)}</span><i></i></button>`}).join('')}</div>`).join('');
   $('stairs').querySelectorAll('.sy').forEach(b=>b.onclick=()=>tapNote(+b.dataset.i));
+  CHL_=cleanChords();$('chBox').hidden=TAB!=='play'||!CHL_.length;
+  $('chs').innerHTML=CHL_.map((c,i)=>`<button data-c="${i}">${esc(c.name)}<small>${chTones(c).map(p=>toneNm(p,c)).join(' · ')}</small><small>${fmt(c.t)}</small></button>`).join('');
+  $('chs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.c;playChord(CHL_[i],ctx.currentTime+.02,1.4,1);if(!playing)pnOpenChord(i)});
   if(!MODES[MODE].mic&&mic)micOff();micUI();
-  $('vH').hidden=false;const CH=CHORDS.filter(c=>c.name!=='N');$('chBox').hidden=!CH.length;
-  $('chs').innerHTML=CH.map((c,i)=>`<button data-c="${i}">${esc(c.name)}<small>${chTones(c).map(p=>toneNm(p,c)).join(' · ')}</small><small>${fmt(c.t)}</small></button>`).join('');
-  $('chs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.c;playChord(CH[i],ctx.currentTime+.02,1.4,1);if(!playing)pnOpenChord(i)});
+  if(!ix.includes(sel))sel=ix[0];
   $('ckOut').innerHTML='';if(PN.open)pnRender()}
+$('pTab').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopAll();TAB=b.dataset.t;MODE=modesOfTab(TAB)[0];render()};
 const RN=['до','до♯','ре','ми♭','ми','фа','фа♯','соль','ля♭','ля','си♭','си'];
 const chTones=c=>{const th=c.minor?3:4;return [c.r,(c.r+th)%12,(c.r+7)%12]};
 const toneNm=(pc,c)=>{const flat=[3,5,10].includes(c.r)||(c.minor&&[0,2,5,7].includes(c.r));const F=['до','ре♭','ре','ми♭','ми','фа','соль♭','соль','ля♭','ля','си♭','си'];return (flat?F:NAMES)[pc]};
@@ -457,48 +486,56 @@ const chDesc=c=>RN[c.r]+(c.minor?' минор':' мажор');
 function chordKeys(c){const root=57+((c.r-9+12)%12),th=c.minor?3:4;return {rh:[root,root+th,root+7],bass:root-12}}
 function chordNotes(c){const k=chordKeys(c);return [k.bass,...k.rh]}
 function playChord(c,t,d,v){if(!c||c.name==='N')return;chordNotes(c).forEach((m,i)=>key(m,t,d,(i?.16:.26)*v))}
-function markChord(t){const CH=CHORDS.filter(c=>c.name!=='N');const i=CH.findIndex(c=>t>=c.t&&t<c.e);if(PN.open&&PN.mode==='ch'&&i>=0&&i!==PN.ci){PN.ci=i;PN.got=new Set();pnRender()}$('chs').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i))}
-$('wch').onchange=e=>{WITHCH=e.target.checked};
+function markChord(t){const i=CHL_.findIndex(c=>t>=c.t&&t<c.e);if(PN.open&&PN.mode==='ch'&&i>=0&&i!==PN.ci){PN.ci=i;PN.got=new Set();pnRender()}
+  $('chs').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));const on=$('chs').querySelector('.on');if(on&&on.dataset.c!==markChord.last){markChord.last=on.dataset.c;on.scrollIntoView({block:'nearest'})}}
 $('pSpeed').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopAll();SPD=+b.dataset.v;render()};
 let lastOn=-1,sel=0,editing=false,edSel=-1;
 function mark(i){$('stairs').querySelectorAll('.sy').forEach(e=>{const k=+e.dataset.i;e.classList.toggle('on',k===i);e.classList.toggle('past',i>=0&&k<i)});lastOn=i}
-function clearMarks(){lastOn=-1;$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.remove('on','past'))}
-const noteAtT=t=>NOTES.findIndex(n=>t>=n.t-.02&&t<n.t+n.d);
+function clearMarks(){lastOn=-1;$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.remove('on','past'));$('chs').querySelectorAll('button').forEach(b=>b.classList.remove('on'))}
+const noteAtT=t=>{const ix=phr().ix;for(const i of ix){const n=NOTES[i];if(t>=n.t-.02&&t<n.t+n.d)return i}return -1};
 let tapT=0;
 function tapNote(i){ac();if(editing){edSel=i;$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.toggle('selx',+e.dataset.i===i));return}
   if(playing)return;sel=i;hold=0;mark(i);key(NOTES[i].p,ctx.currentTime+.02,1.2,.45);clearTimeout(tapT);tapT=setTimeout(()=>{if(!mic)mark(-1)},900)}
 $('edit').onclick=()=>{stopAll();editing=true;$('editbar').hidden=false;$('edit').hidden=true;$('you').textContent='Режим исправления: нажмите на ноту'};
 $('editbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.e;
-  if(a==='done'){editing=false;edSel=-1;$('editbar').hidden=true;$('edit').hidden=false;$('you').textContent='';render();return}
-  if(edSel<0)return;if(a==='del'){NOTES.splice(edSel,1);edSel=-1}else{NOTES[edSel].p+=+a;ac();key(NOTES[edSel].p,ctx.currentTime+.02,.8,.45)}
-  const keep=edSel;render();editing=true;if(keep>=0){edSel=keep;$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.toggle('selx',+e.dataset.i===keep))}};
+  if(a==='done'){editing=false;edSel=-1;$('editbar').hidden=true;$('you').textContent='';buildPhrases();render();return}
+  if(edSel<0)return;if(a==='del'){NOTES.splice(edSel,1);edSel=-1;buildPhrases()}else{NOTES[edSel].p+=+a;ac();key(NOTES[edSel].p,ctx.currentTime+.02,.8,.45)}
+  const keep=edSel;render();editing=true;$('edit').hidden=true;if(keep>=0){edSel=keep;$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.toggle('selx',+e.dataset.i===keep))}};
 
 // ---------- playback ----------
 let playing=false,raf=0,T0=0,FR=[];
 function stopAll(){playing=false;cancelAnimationFrame(raf);if(AEL)AEL.pause();cutPlaying=false;if(ctx){nodes.forEach(n=>{try{n.stop()}catch(e){}})}nodes=[];
-  if($('play').dataset.mic==null)$('play').textContent=(MODES[MODE]||MODES.orig).btn;clearMarks();$('you').textContent=editing?$('you').textContent:'';micUI&&micUI()}
+  if($('play').dataset.mic==null)$('play').textContent=(MODES[MODE]||MODES.orig).btn;clearMarks();if(!editing)$('you').textContent='';micUI&&micUI()}
+function playOrig(t0,t1,withCh,onT){// original from t0..t1 (relative to cut) with optional chord overlay
+  if(MES&&ctx.state!=='running')ctx.resume();AEL.playbackRate=SPD;AEL.currentTime=CUT.a+t0;
+  let started=false,chT=0;const begin=()=>{if(started)return;started=true;chT=ctx.currentTime;
+    if(withCh)CHL_.forEach(c=>{const a=Math.max(c.t,t0),z=Math.min(c.e,t1);if(z-a<.1)return;for(let t=a;t<z-.05;t+=Math.max(.6,Math.min(1.6,z-a))){playChord(c,chT+(t-t0)/SPD+.02,Math.min(1.6,z-t)/SPD,.85)}})};
+  const p=AEL.play();if(p&&p.then)p.then(begin).catch(()=>{$('you').textContent='Нажмите ещё раз, чтобы включить звук';stopAll()});else begin();
+  const f=()=>{if(!playing)return;const t=AEL.currentTime-CUT.a;onT&&onT(t);if(MODE==='check'&&mic)micTick();
+    if(t>=t1||AEL.ended){AEL.pause();finish();return}raf=requestAnimationFrame(f)};f()}
+function playClock(dur,onT,end){T0=ctx.currentTime+.25;const f=()=>{if(!playing)return;const el=(ctx.currentTime-T0)*SPD;onT(el);if(el>=dur){end?end():finish();return}raf=requestAnimationFrame(f)};f()}
 $('play').onclick=()=>{if($('play').dataset.mic){enableMic();return}
   if(playing){stopAll();return}ac();
-  if(MODE==='notes'){tapNote(Math.min(sel,NOTES.length-1));return}
+  if(MODE==='notes'){tapNote(PH.length?Math.max(sel,phr().ix[0]):sel);return}
   playing=true;FR=[];$('ckOut').innerHTML='';$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.remove('ok','close','bad','miss'));$('play').textContent='■ Стоп';
-  const now=ctx.currentTime;
-  if(MODE==='piano'){T0=now+.3;NOTES.forEach(n=>key(n.p,T0+n.t/SPD,Math.max(.2,n.d/SPD),.42));if(WITHCH)CHORDS.filter(c=>c.name!=='N').forEach(c=>{for(let t=c.t;t<c.e-.05;t+=1.2)playChord(c,T0+t/SPD,Math.min(1.2,c.e-t)/SPD,.7)});
-    const end=T0+(NOTES[NOTES.length-1].t+NOTES[NOTES.length-1].d)/SPD+.3;
-    const f=()=>{if(!playing)return;const t=(ctx.currentTime-T0)*SPD;mark(noteAtT(t));markChord(t);if(ctx.currentTime>end){finish();return}raf=requestAnimationFrame(f)};f();return}
-  // orig / check: original audio
-  if(MES&&ctx.state!=='running')ctx.resume();AEL.playbackRate=SPD;AEL.currentTime=CUT.a;AEL.play().catch(()=>{$('you').textContent='Нажмите ещё раз, чтобы включить звук'});
-  const f=()=>{if(!playing)return;const t=AEL.currentTime-CUT.a;mark(noteAtT(t));markChord(t);
-    if(MODE==='check'&&mic)micTick();
-    if(AEL.currentTime>=CUT.z||AEL.ended){AEL.pause();finish();return}raf=requestAnimationFrame(f)};f()};
+  const P=phr(),L=PN_();
+  if(MODE==='orig'||MODE==='check'){playOrig(P.t0,P.t1,false,t=>mark(noteAtT(t)));return}
+  if(MODE==='piano'||MODE==='echo'){const now=ctx.currentTime+.25,b0=P.t0;L.forEach(n=>key(n.p,now+(n.t-b0)/SPD,Math.max(.2,n.d/SPD),.45));
+    const len=P.t1-P.t0;$('you').textContent=MODE==='echo'?'Слушайте':'';
+    playClock(len,t=>mark(noteAtT(t+b0)),MODE==='echo'?()=>{$('you').textContent='Ваша очередь — повторите';playClock(len+1.2,t=>mark(noteAtT(t+b0)),()=>{$('you').textContent='';finish()})}:null);return}
+  if(MODE==='mix'){playOrig(0,CUT.z-CUT.a,true,t=>markChord(t));return}
+  if(MODE==='self'){if(!PN.open)pnOpenChord(0);playing=true;$('play').textContent='■ Стоп';playOrig(0,CUT.z-CUT.a,false,t=>markChord(t));return}
+  if(MODE==='chords'){const now=ctx.currentTime+.25;CHL_.forEach(c=>{for(let t=c.t;t<c.e-.05;t+=Math.max(.6,Math.min(1.6,c.e-c.t)))playChord(c,now+t/SPD,Math.min(1.6,c.e-t)/SPD,1)});
+    const end=CHL_.length?CHL_[CHL_.length-1].e:0;playClock(end,t=>markChord(t));return}};
 function finish(){playing=false;cancelAnimationFrame(raf);clearMarks();$('play').textContent='↻ Ещё раз';
   if(MODE==='check'&&mic&&FR.length>20)showCheck(evaluate(FR))}
 let micTickT=0;
 function micTick(){const now=performance.now();if(now-micTickT<19)return;micTickT=now;mic.getFloatTimeDomainData(micBuf);const kk=Math.max(1,Math.round(ctx.sampleRate/11025));FR.push(yin(down(micBuf,kk).subarray(0,1024),ctx.sampleRate/kk))}
-function evaluate(fr){const G=segment(fr);const T=NOTES.map(n=>n.p);if(G.length<Math.max(3,T.length*.3))return null;
-  const M=align(T,G,0);return {res:NOTES.map((nt,i)=>{const js=M[i];if(!js.length)return {st:'miss'};const w=js.reduce((a,j)=>a+G[j].n,0),d=js.reduce((a,j)=>a+f12(G[j].p-T[i])*G[j].n,0)/w,a=Math.abs(d);return {st:a<=.5?'ok':a<=1?'close':'bad',d}})}}
+function evaluate(fr){const G=segment(fr);const L=PN_(),T=L.map(n=>n.p);if(G.length<Math.max(3,T.length*.3))return null;
+  const M=align(T,G,0);return {res:L.map((nt,i)=>{const js=M[i];if(!js.length)return {st:'miss'};const w=js.reduce((a,j)=>a+G[j].n,0),d=js.reduce((a,j)=>a+f12(G[j].p-T[i])*G[j].n,0)/w,a=Math.abs(d);return {st:a<=.5?'ok':a<=1?'close':'bad',d}})}}
 function showCheck(r){$('stairs').querySelectorAll('.sy').forEach(e=>e.classList.remove('ok','close','bad','miss'));
   if(!r){$('ckOut').innerHTML='<p>Голос почти не слышно. Пойте громче или ближе к телефону.</p>';return}
-  r.res.forEach((x,i)=>{const e=$('stairs').querySelector(`.sy[data-i="${i}"]`);if(e)e.classList.add(x.st)});
+  const ix=phr().ix;r.res.forEach((x,k)=>{const e=$('stairs').querySelector(`.sy[data-i="${ix[k]}"]`);if(e)e.classList.add(x.st)});
   const c=k=>r.res.filter(x=>x.st===k).length;
   $('ckOut').innerHTML=`<p style="font-size:15px"><b style="font:700 22px Rubik,sans-serif">${c('ok')} из ${r.res.length}</b> нот точно · <span style="color:#c98a00">почти ${c('close')}</span> · <span style="color:var(--acc)">мимо ${c('bad')}</span> · <span style="opacity:.6">не слышно ${c('miss')}</span></p>`}
 
@@ -529,19 +566,19 @@ function liveLoop(){if(!mic)return;const now=performance.now();if(now-liveT>45){
       const pl=n=>n===1?'полутон':n<5?n+' полутона':n+' полутонов';const far=a>1.5?(d<0?'ниже на '+pl(Math.round(a))+' — поднимите голос ↑':'выше на '+pl(Math.round(a))+' — опустите голос ↓'):null;
       M.className=c;M.textContent=c==='ok'?(playing?'✓ попадаете':'✓ попадаете — держите'):far||(d<0?'чуть ниже — тяните выше ↑':'чуть выше — опустите ↓');
       if(!playing&&MODE==='notes'&&c==='ok'){hold+=dt;if(hold>900){hold=0;M.textContent='✓ Попали!';const k=Math.min(sel,NOTES.length-1);const e=$('stairs').querySelector(`.sy[data-i="${k}"]`);if(e)e.classList.add('ok');
-          if(k<NOTES.length-1)setTimeout(()=>{if(!playing&&mic&&MODE==='notes')tapNote(k+1)},700);else setTimeout(()=>{M.className='ok';M.textContent='✓ Все ноты спеты!'},300)}}else hold=0}}}
+          const ix=phr().ix,pos=ix.indexOf(k);if(pos>=0&&pos<ix.length-1)setTimeout(()=>{if(!playing&&mic&&MODE==='notes')tapNote(ix[pos+1])},700);else setTimeout(()=>{M.className='ok';M.textContent='✓ Все ноты спеты!'},300)}}else hold=0}}}
   requestAnimationFrame(liveLoop)}
 
 // ---------- piano ----------
 let PN={open:false,mode:'free',idx:0,ci:0,got:new Set(),oct:0};
 const isB=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
 const OCTN=m=>['','','большая','малая','1-я','2-я','3-я'][Math.floor(m/12)-1]||'';
-const CHL=()=>CHORDS.filter(c=>c.name!=='N');
+const CHL=()=>CHL_;
 function pnRange(){if(PN.mode==='ch')return [43+PN.oct*12,76+PN.oct*12];
   if(NOTES.length){const mid=Math.round(NOTES.reduce((a,n)=>a+n.p,0)/NOTES.length);const lo=Math.floor((mid-12)/12)*12+PN.oct*12;return [lo,lo+23]}return [60+PN.oct*12,83+PN.oct*12]}
 function pnRender(){if(!PN.open)return;const [lo,hi]=pnRange(),CH=CHL();
   if(PN.mode==='ph'&&!NOTES.length)PN.mode='free';if(PN.mode==='ch'&&!CH.length)PN.mode='free';
-  const used=new Set(PN.mode==='ph'?NOTES.map(n=>n.p):[]),nx=PN.mode==='ph'&&PN.idx<NOTES.length?NOTES[PN.idx].p:null;
+  const PL=PN_(),used=new Set(PN.mode==='ph'?PL.map(n=>n.p):[]),nx=PN.mode==='ph'&&PN.idx<PL.length?PL[PN.idx].p:null;
   const cc=PN.mode==='ch'?CH[Math.min(PN.ci,CH.length-1)]:null,ck=cc?chordKeys(cc):null;
   const cls=m=>{let c='';if(used.has(m))c+=' dot';if(nx===m)c+=' nx';if(ck){if(ck.rh.includes(m))c+=PN.got.has(m)?' okk':' nx';if(ck.bass===m)c+=' bs'}return c};
   let h='';for(let m=lo;m<=hi;m++){if(isB(m))continue;h+=`<div class="wk${cls(m)}" data-m="${m}">${m%12===0?`<small>${OCTN(m)}</small>`:''}${NAMES[m%12]}`;
@@ -549,17 +586,17 @@ function pnRender(){if(!PN.open)return;const [lo,hi]=pnRange(),CH=CHL();
   $('keys').innerHTML=h;$('keys').classList.toggle('narrow',PN.mode==='ch');$('pnMode').hidden=!NOTES.length;
   $('pnMode').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.g===PN.mode));b.hidden=(b.dataset.g==='ch'&&!CH.length)});
   $('pnReset').hidden=PN.mode==='free';
-  if(PN.mode==='ph')$('pnSeq').innerHTML=NOTES.map((n,i)=>`<span class="${i===PN.idx?'on':i<PN.idx?'dn':''}">${nm(n.p)}</span>`).join('');
+  if(PN.mode==='ph')$('pnSeq').innerHTML=PL.map((n,i)=>`<span class="${i===PN.idx?'on':i<PN.idx?'dn':''}">${nm(n.p)}</span>`).join('');
   else if(PN.mode==='ch')$('pnSeq').innerHTML=CH.map((c,i)=>`<span class="${i===PN.ci?'on':i<PN.ci?'dn':''}" data-ci="${i}">${esc(c.name)}</span>`).join('');
   else $('pnSeq').innerHTML='';
   $('pnSeq').querySelectorAll('[data-ci]').forEach(s=>s.onclick=()=>{PN.ci=+s.dataset.ci;PN.got=new Set();playChord(CH[PN.ci],ctx.currentTime+.02,1.2,1);pnRender()});
-  $('pnMsg').innerHTML=PN.mode==='ph'?(PN.idx>=NOTES.length?'✓ Мелодия сыграна! Теперь спойте её сами.':'Нажимайте подсвеченную клавишу и пойте ноту вместе с ней.')
+  $('pnMsg').innerHTML=PN.mode==='ph'?(PN.idx>=PL.length?'✓ Мелодия сыграна! Теперь спойте её сами.':'Нажимайте подсвеченную клавишу и пойте ноту вместе с ней.')
     :PN.mode==='ch'?(PN.ci>=CH.length?'✓ Все аккорды сыграны!':`<b>${esc(cc.name)}</b> — ${chDesc(cc)}: ${chTones(cc).map(p=>toneNm(p,cc)).join(', ')}. Правой рукой нажмите вместе три подсвеченные клавиши, левой — басовую с синей меткой (${toneNm(cc.r,cc)}).`)
     :'Нажмите любую клавишу и повторите ноту голосом.';
   const sq=$('pnSeq').querySelector('.on');if(sq)sq.scrollIntoView({inline:'center',block:'nearest'});
   const md=ck?Math.round((ck.bass+ck.rh[2])/2):0;const k=ck?($('keys').querySelector(`.wk[data-m="${md}"]`)||$('keys').querySelector(`.wk[data-m="${md+1}"]`)):$('keys').querySelector('.nx')||$('keys').querySelector(`[data-m="${lo+12}"]`);const kb=$('kb');if(k){const r=k.getBoundingClientRect(),rr=kb.getBoundingClientRect();kb.scrollLeft+=r.left-rr.left-rr.width/2+r.width/2}}
 $('keys').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-m]');if(!el)return;e.preventDefault();ac();const m=+el.dataset.m;key(m,ctx.currentTime+.01,1.3,.45);el.classList.add('pr');setTimeout(()=>el.classList.remove('pr'),180);
-  if(PN.mode==='ph'&&PN.idx<NOTES.length&&m===NOTES[PN.idx].p){PN.idx++;setTimeout(pnRender,120)}
+  {const PL=PN_();if(PN.mode==='ph'&&PN.idx<PL.length&&m===PL[PN.idx].p){PN.idx++;setTimeout(pnRender,120)}}
   if(PN.mode==='ch'){const CH=CHL(),cc=CH[PN.ci];if(!cc)return;const ck=chordKeys(cc);
     if(ck.rh.includes(m)){PN.got.add(m);el.classList.remove('nx');el.classList.add('okk');
       if(ck.rh.every(q=>PN.got.has(q))){setTimeout(()=>playChord(cc,ctx.currentTime+.02,1.2,1),150);$('pnMsg').innerHTML='✓ Получилось! Это '+esc(cc.name)+'.';
