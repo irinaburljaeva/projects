@@ -88,7 +88,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .pnseq span{flex:none;padding:3px 8px;border-radius:8px;font:600 15px Rubik,sans-serif;color:var(--mute)}
 .pnseq span.on{background:var(--acc);color:#fff}.pnseq span.dn{color:#1f9d63}
 #pnMsg{padding:0 16px 8px;font-size:14px;color:var(--mute);min-height:20px}
-.kb{overflow-x:auto;padding:0 16px;scroll-behavior:smooth}
+.kb{overflow-x:auto;padding:0 8px}
 .keys{display:flex;position:relative;width:max-content;user-select:none;-webkit-user-select:none;touch-action:pan-x}
 .wk{position:relative;width:46px;height:150px;border:1.5px solid #bbb;border-radius:0 0 8px 8px;background:#fff;color:#333;margin-right:-1.5px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;font:600 13px Inter,sans-serif}
 .bk{position:absolute;top:0;width:30px;height:92px;background:#222;border-radius:0 0 6px 6px;z-index:2;color:#ddd;font:600 10px Inter,sans-serif;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:6px}
@@ -131,6 +131,11 @@ button{font:inherit;cursor:pointer;color:inherit}
 .sub{font:700 18px Rubik,sans-serif;margin:18px 0 0}
 .chs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chs button{min-height:44px;min-width:56px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:700 17px Rubik,sans-serif}.chs button.on{background:var(--acc);border-color:var(--acc);color:#fff}.chs small{display:block;font:500 11px Inter,sans-serif;color:var(--mute)}.chs button.on small{color:#fff}
 .tg{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px}.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.wk.okk{background:#c9f0da}.bk.okk{background:#1f9d63}.wk.bs{box-shadow:inset 0 -10px 0 #4a8cff}.bk.bs{box-shadow:inset 0 -8px 0 #4a8cff}
+.pnseq span[data-ci]{cursor:pointer}
+.pn .pnh{flex-wrap:wrap}.pn .pill button{padding:0 11px;font-size:14px}
+.keys.narrow .wk{width:28px;font-size:10px;padding-bottom:6px}.keys.narrow .bk{width:18px;font-size:0;right:-10px!important}.keys.narrow .wk small{font-size:8px}
+.wk.nx{background:#ffb8a8!important}
 .lead{font-size:17px;line-height:1.45;margin:4px 0 14px}
 .upl{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:26px;background:var(--acc);color:#fff;font:700 18px Rubik,sans-serif;cursor:pointer}
 .upl input{position:absolute;opacity:0;width:1px;height:1px}
@@ -179,7 +184,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <div class="editbar" id="editbar" hidden>Нажмите на ноту, затем: <button data-e="-1">− полутон</button><button data-e="1">+ полутон</button><button data-e="del">Удалить</button><button data-e="done">Готово</button></div>
 </div></section>
 
-<div class="wrap"><div class="you" id="you"></div><h3 class="sub" id="vH" hidden>Голос — ноты мелодии</h3><div class="stairs" id="stairs"></div><div id="chBox" hidden><h3 class="sub">Музыка — аккорды</h3><p class="vsmall">Нажмите на аккорд, чтобы услышать его на пианино. Во время прослушивания подсвечивается текущий аккорд.</p><div class="chs" id="chs"></div></div><div id="ckOut"></div><p class="msg" id="ckMsg"></p>
+<div class="wrap"><div class="you" id="you"></div><h3 class="sub" id="vH" hidden>Голос — ноты мелодии</h3><div class="stairs" id="stairs"></div><div id="chBox" hidden><h3 class="sub">Музыка — аккорды</h3><p class="vsmall">Под названием аккорда — его ноты: их нажимают вместе правой рукой. Нажмите на аккорд — он прозвучит, а на пианино подсветятся нужные клавиши. Во время прослушивания подсвечивается текущий аккорд.</p><div class="chs" id="chs"></div></div><div id="ckOut"></div><p class="msg" id="ckMsg"></p>
 <div class="foot"><a href="index.html#songs">← Все песни</a></div></div>
 <div class="pn-pad"></div>
 <div class="bar" id="bar" hidden><div class="wrap" style="display:block"><div id="tunerBox" hidden><div class="tuner"><div class="tn"><small>Нужно</small><b id="tnT">—</b></div><div class="meter"><div class="zone"></div><div class="mid"></div><span style="left:8px">ниже</span><span style="right:8px">выше</span><div class="nd" id="tnN"></div></div><div class="tn"><small>Вы поёте</small><b id="tnU">—</b></div></div><div id="tnMsg"></div></div></div>
@@ -187,7 +192,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 
 <div class="pn" id="pn" hidden role="region" aria-label="Пианино">
 <div class="pnh"><b>🎹 Пианино</b><button id="pnX" aria-label="Закрыть">✕</button></div>
-<div class="pnh" style="justify-content:flex-start"><div class="pill" id="pnMode"><button data-g="0">Свободно</button><button data-g="1">Фраза по нотам</button></div><button id="pnReset">Сначала</button><button id="pnOct">Октава ▾</button></div>
+<div class="pnh" style="justify-content:flex-start"><div class="pill" id="pnMode"><button data-g="free">Свободно</button><button data-g="ph">Мелодия</button><button data-g="ch">Аккорды</button></div><button id="pnReset">Сначала</button><button id="pnOct">Октава ▾</button></div>
 <div class="pnseq" id="pnSeq"></div><div id="pnMsg"></div>
 <div class="kb" id="kb"><div class="keys" id="keys"></div></div></div>
 
@@ -405,12 +410,17 @@ function render(){
   $('stairs').querySelectorAll('.sy').forEach(b=>b.onclick=()=>tapNote(+b.dataset.i));
   if(!MODES[MODE].mic&&mic)micOff();micUI();
   $('vH').hidden=false;const CH=CHORDS.filter(c=>c.name!=='N');$('chBox').hidden=!CH.length;
-  $('chs').innerHTML=CH.map((c,i)=>`<button data-c="${i}">${esc(c.name)}<small>${fmt(c.t)}</small></button>`).join('');
-  $('chs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();playChord(CH[+b.dataset.c],ctx.currentTime+.02,1.4,1)});
+  $('chs').innerHTML=CH.map((c,i)=>`<button data-c="${i}">${esc(c.name)}<small>${chTones(c).map(p=>toneNm(p,c)).join(' · ')}</small><small>${fmt(c.t)}</small></button>`).join('');
+  $('chs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.c;playChord(CH[i],ctx.currentTime+.02,1.4,1);if(!playing)pnOpenChord(i)});
   $('ckOut').innerHTML='';if(PN.open)pnRender()}
-function chordNotes(c){const r=c.r,base=48+((r-0+12)%12);const th=c.minor?3:4;return [base-12,base,base+th,base+7]}
+const RN=['до','до♯','ре','ми♭','ми','фа','фа♯','соль','ля♭','ля','си♭','си'];
+const chTones=c=>{const th=c.minor?3:4;return [c.r,(c.r+th)%12,(c.r+7)%12]};
+const toneNm=(pc,c)=>{const flat=[3,5,10].includes(c.r)||(c.minor&&[0,2,5,7].includes(c.r));const F=['до','ре♭','ре','ми♭','ми','фа','соль♭','соль','ля♭','ля','си♭','си'];return (flat?F:NAMES)[pc]};
+const chDesc=c=>RN[c.r]+(c.minor?' минор':' мажор');
+function chordKeys(c){const root=57+((c.r-9+12)%12),th=c.minor?3:4;return {rh:[root,root+th,root+7],bass:root-12}}
+function chordNotes(c){const k=chordKeys(c);return [k.bass,...k.rh]}
 function playChord(c,t,d,v){if(!c||c.name==='N')return;chordNotes(c).forEach((m,i)=>key(m,t,d,(i?.16:.26)*v))}
-function markChord(t){const CH=CHORDS.filter(c=>c.name!=='N');const i=CH.findIndex(c=>t>=c.t&&t<c.e);$('chs').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i))}
+function markChord(t){const CH=CHORDS.filter(c=>c.name!=='N');const i=CH.findIndex(c=>t>=c.t&&t<c.e);if(PN.open&&PN.mode==='ch'&&i>=0&&i!==PN.ci){PN.ci=i;PN.got=new Set();pnRender()}$('chs').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i))}
 $('wch').onchange=e=>{WITHCH=e.target.checked};
 $('pSpeed').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopAll();SPD=+b.dataset.v;render()};
 let lastOn=-1,sel=0,editing=false,edSel=-1;
@@ -486,23 +496,44 @@ function liveLoop(){if(!mic)return;const now=performance.now();if(now-liveT>45){
   requestAnimationFrame(liveLoop)}
 
 // ---------- piano ----------
-let PN={open:false,guide:false,idx:0,oct:0};
+let PN={open:false,mode:'free',idx:0,ci:0,got:new Set(),oct:0};
 const isB=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
 const OCTN=m=>['','','большая','малая','1-я','2-я','3-я'][Math.floor(m/12)-1]||'';
-function pnRange(){if(NOTES.length){const mid=Math.round(NOTES.reduce((a,n)=>a+n.p,0)/NOTES.length);const lo=Math.floor((mid-12)/12)*12+PN.oct*12;return [lo,lo+23]}return [60+PN.oct*12,83+PN.oct*12]}
-function pnRender(){if(!PN.open)return;const [lo,hi]=pnRange(),used=new Set(PN.guide?NOTES.map(n=>n.p):[]),nx=PN.guide&&PN.idx<NOTES.length?NOTES[PN.idx].p:null;
-  let h='';for(let m=lo;m<=hi;m++){if(isB(m))continue;h+=`<div class="wk ${used.has(m)?'dot':''} ${nx===m?'nx':''}" data-m="${m}">${m%12===0?`<small>${OCTN(m)}</small>`:''}${NAMES[m%12]}`;
-    if(m+1<=hi&&isB(m+1))h+=`<div class="bk ${used.has(m+1)?'dot':''} ${nx===m+1?'nx':''}" data-m="${m+1}" style="right:-16px">${NAMES[(m+1)%12]}</div>`;h+='</div>'}
-  $('keys').innerHTML=h;const hasN=NOTES.length>0;$('pnMode').hidden=!hasN;if(!hasN)PN.guide=false;
-  $('pnSeq').innerHTML=PN.guide?NOTES.map((n,i)=>`<span class="${i===PN.idx?'on':i<PN.idx?'dn':''}">${nm(n.p)}</span>`).join(''):'';
-  $('pnMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===(PN.guide?1:0))));$('pnReset').hidden=!PN.guide;
-  $('pnMsg').textContent=PN.guide?(PN.idx>=NOTES.length?'✓ Фраза сыграна! Теперь спойте её сами.':'Нажимайте подсвеченную клавишу и пойте ноту вместе с ней.'):'Нажмите любую клавишу и повторите ноту голосом.';
-  const k=$('keys').querySelector('.nx')||$('keys').querySelector(`[data-m="${lo+12}"]`);const kb=$('kb');if(k){const r=k.getBoundingClientRect(),rr=kb.getBoundingClientRect();kb.scrollLeft+=r.left-rr.left-rr.width/2+r.width/2}}
+const CHL=()=>CHORDS.filter(c=>c.name!=='N');
+function pnRange(){if(PN.mode==='ch')return [43+PN.oct*12,76+PN.oct*12];
+  if(NOTES.length){const mid=Math.round(NOTES.reduce((a,n)=>a+n.p,0)/NOTES.length);const lo=Math.floor((mid-12)/12)*12+PN.oct*12;return [lo,lo+23]}return [60+PN.oct*12,83+PN.oct*12]}
+function pnRender(){if(!PN.open)return;const [lo,hi]=pnRange(),CH=CHL();
+  if(PN.mode==='ph'&&!NOTES.length)PN.mode='free';if(PN.mode==='ch'&&!CH.length)PN.mode='free';
+  const used=new Set(PN.mode==='ph'?NOTES.map(n=>n.p):[]),nx=PN.mode==='ph'&&PN.idx<NOTES.length?NOTES[PN.idx].p:null;
+  const cc=PN.mode==='ch'?CH[Math.min(PN.ci,CH.length-1)]:null,ck=cc?chordKeys(cc):null;
+  const cls=m=>{let c='';if(used.has(m))c+=' dot';if(nx===m)c+=' nx';if(ck){if(ck.rh.includes(m))c+=PN.got.has(m)?' okk':' nx';if(ck.bass===m)c+=' bs'}return c};
+  let h='';for(let m=lo;m<=hi;m++){if(isB(m))continue;h+=`<div class="wk${cls(m)}" data-m="${m}">${m%12===0?`<small>${OCTN(m)}</small>`:''}${NAMES[m%12]}`;
+    if(m+1<=hi&&isB(m+1))h+=`<div class="bk${cls(m+1)}" data-m="${m+1}" style="right:-16px">${NAMES[(m+1)%12]}</div>`;h+='</div>'}
+  $('keys').innerHTML=h;$('keys').classList.toggle('narrow',PN.mode==='ch');$('pnMode').hidden=!NOTES.length;
+  $('pnMode').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.g===PN.mode));b.hidden=(b.dataset.g==='ch'&&!CH.length)});
+  $('pnReset').hidden=PN.mode==='free';
+  if(PN.mode==='ph')$('pnSeq').innerHTML=NOTES.map((n,i)=>`<span class="${i===PN.idx?'on':i<PN.idx?'dn':''}">${nm(n.p)}</span>`).join('');
+  else if(PN.mode==='ch')$('pnSeq').innerHTML=CH.map((c,i)=>`<span class="${i===PN.ci?'on':i<PN.ci?'dn':''}" data-ci="${i}">${esc(c.name)}</span>`).join('');
+  else $('pnSeq').innerHTML='';
+  $('pnSeq').querySelectorAll('[data-ci]').forEach(s=>s.onclick=()=>{PN.ci=+s.dataset.ci;PN.got=new Set();playChord(CH[PN.ci],ctx.currentTime+.02,1.2,1);pnRender()});
+  $('pnMsg').innerHTML=PN.mode==='ph'?(PN.idx>=NOTES.length?'✓ Мелодия сыграна! Теперь спойте её сами.':'Нажимайте подсвеченную клавишу и пойте ноту вместе с ней.')
+    :PN.mode==='ch'?(PN.ci>=CH.length?'✓ Все аккорды сыграны!':`<b>${esc(cc.name)}</b> — ${chDesc(cc)}: ${chTones(cc).map(p=>toneNm(p,cc)).join(', ')}. Правой рукой нажмите вместе три подсвеченные клавиши, левой — басовую с синей меткой (${toneNm(cc.r,cc)}).`)
+    :'Нажмите любую клавишу и повторите ноту голосом.';
+  const sq=$('pnSeq').querySelector('.on');if(sq)sq.scrollIntoView({inline:'center',block:'nearest'});
+  const md=ck?Math.round((ck.bass+ck.rh[2])/2):0;const k=ck?($('keys').querySelector(`.wk[data-m="${md}"]`)||$('keys').querySelector(`.wk[data-m="${md+1}"]`)):$('keys').querySelector('.nx')||$('keys').querySelector(`[data-m="${lo+12}"]`);const kb=$('kb');if(k){const r=k.getBoundingClientRect(),rr=kb.getBoundingClientRect();kb.scrollLeft+=r.left-rr.left-rr.width/2+r.width/2}}
 $('keys').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-m]');if(!el)return;e.preventDefault();ac();const m=+el.dataset.m;key(m,ctx.currentTime+.01,1.3,.45);el.classList.add('pr');setTimeout(()=>el.classList.remove('pr'),180);
-  if(PN.guide&&PN.idx<NOTES.length&&m===NOTES[PN.idx].p){PN.idx++;setTimeout(pnRender,120)}});
-$('pnBtn').onclick=()=>{PN.open=!PN.open;$('pn').hidden=!PN.open;document.body.classList.toggle('pnopen',PN.open);if(PN.open){stopAll();PN.idx=0;pnRender()}};
+  if(PN.mode==='ph'&&PN.idx<NOTES.length&&m===NOTES[PN.idx].p){PN.idx++;setTimeout(pnRender,120)}
+  if(PN.mode==='ch'){const CH=CHL(),cc=CH[PN.ci];if(!cc)return;const ck=chordKeys(cc);
+    if(ck.rh.includes(m)){PN.got.add(m);el.classList.remove('nx');el.classList.add('okk');
+      if(ck.rh.every(q=>PN.got.has(q))){setTimeout(()=>playChord(cc,ctx.currentTime+.02,1.2,1),150);$('pnMsg').innerHTML='✓ Получилось! Это '+esc(cc.name)+'.';
+        setTimeout(()=>{if(PN.mode!=='ch')return;PN.ci++;PN.got=new Set();pnRender()},1300)}}}},{passive:false});
+// multi-touch: allow pressing several keys at once
+function pnOpen(mode){PN.open=true;$('pn').hidden=false;document.body.classList.add('pnopen');stopAll();if(mode)PN.mode=mode;PN.idx=0;PN.got=new Set();pnRender()}
+function pnOpenChord(i){PN.ci=i;pnOpen('ch')}
+$('pnBtn').onclick=()=>{if(PN.open){PN.open=false;$('pn').hidden=true;document.body.classList.remove('pnopen')}else pnOpen()};
 $('pnX').onclick=()=>{PN.open=false;$('pn').hidden=true;document.body.classList.remove('pnopen')};
-$('pnMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;PN.guide=b.dataset.g==='1';PN.idx=0;pnRender()};$('pnReset').onclick=()=>{PN.idx=0;pnRender()};
+$('pnMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;PN.mode=b.dataset.g;PN.idx=0;PN.ci=0;PN.got=new Set();pnRender()};
+$('pnReset').onclick=()=>{PN.idx=0;PN.ci=0;PN.got=new Set();pnRender()};
 $('pnOct').onclick=()=>{PN.oct=PN.oct===0?-1:PN.oct===-1?1:0;$('pnOct').textContent=PN.oct===0?'Октава ▾':PN.oct<0?'Ниже ▴':'Выше ▾';pnRender()};
 document.addEventListener('pointerdown',()=>{try{ac()}catch(e){}},{once:true,capture:true});
 
