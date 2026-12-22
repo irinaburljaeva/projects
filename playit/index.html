@@ -2,48 +2,48 @@
 <html lang="ru"><head><meta charset="utf-8">
 <title>Play it!</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-:root{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;min-height:100dvh;background:#1d1326;color:#f6f0fa;font:16px/1.45 Inter,system-ui,sans-serif}
-header{background:#ffc4d8;color:#3a2340;text-align:center;padding:22px 16px 24px}
-header img{width:min(38vw,160px);display:block;margin:0 auto}
-h1{font:800 46px/1 Rubik,system-ui,sans-serif;margin:12px 0 0}
-main{max-width:560px;margin:auto;padding:18px 16px 30px}
-a.s{display:flex;align-items:center;gap:14px;min-height:78px;padding:12px 16px;margin-bottom:10px;border-radius:16px;background:#2f213f;color:inherit;text-decoration:none}
-a.s:active{background:#3d2c52}
-a.s i{flex:none;width:8px;align-self:stretch;border-radius:4px;background:#ff5d8f}a.s:nth-child(2) i{background:#3ddba6}a.s:nth-child(3) i{background:#b3a2ff}
-a.s b{display:block;font:700 19px/1.2 Rubik,system-ui,sans-serif}a.s span{font-size:14px;color:#c9bcd6}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#inst{margin-top:22px;padding:16px;border-radius:16px;border:1.5px solid #4a3860}
-#inst[hidden]{display:none}
-#inst b{font:700 17px Rubik,system-ui,sans-serif}#inst p{margin:6px 0 0;color:#d9cfe3}
-#inst button{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:14px;background:#ff5d8f;color:#1d1326;font:700 17px Rubik,system-ui,sans-serif}
-</style><link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Play it!">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffc4d8">
+<meta name="theme-color" content="#e9e4ff">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
-</head><body>
-<header><img src="icons/mascot.png" alt="" width="160" height="160"><h1>Play it!</h1></header>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:#e9e4ff}
+body{margin:0;min-height:100%;background:#e9e4ff;color:#2a2050;font:16px/1.35 Inter,system-ui,sans-serif}
+main{max-width:520px;min-height:100vh;min-height:100dvh;margin:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}a:active{transform:scale(.985)}
+:focus-visible{outline:3px solid #2a2050;outline-offset:3px}
+.h{flex:1;min-height:400px;max-height:640px;display:flex;flex-direction:column;border-radius:34px;background:#5b46d8;color:#fff;overflow:hidden}
+.n{flex:1;position:relative;overflow:hidden}
+.n div{position:absolute;inset:0;animation:f 14s linear infinite}.n div+div{top:-100%;bottom:100%}
+@keyframes f{to{transform:translateY(100%)}}
+.n i{position:absolute;width:10%;margin-left:-5%;border-radius:12px}.y{background:#ffd84d}.p{background:#ff8fb4}
+.k{position:relative;height:124px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.k s{background:#fff;border-radius:0 0 9px 9px}.k u{position:absolute;top:0;width:8.6%;margin-left:-4.3%;height:60%;background:#2a2050;border-radius:0 0 7px 7px}
+.x{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 22px 22px}
+.x b{font-size:28px;line-height:1.08;font-weight:800}
+.x svg{flex:none}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.q{min-height:178px;border-radius:28px;background:#fff;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.q b{display:block;font-size:20px;line-height:1.15;font-weight:800}.q span{font-size:15px;color:#5f5685}
+@media(prefers-reduced-motion:reduce){.n div{animation:none}}
+</style></head><body>
 <main>
-<nav>
-<a class="s" href="strangers.html"><i></i><div><b>Turn Into Strangers</b><span>Вся песня на пианино, ноты падают на клавиши</span></div></a>
-<a class="s" href="own.html"><i></i><div><b>Своя песня</b><span>Загрузить запись и разобрать её на ноты</span></div></a>
-<a class="s" href="choir.html"><i></i><div><b>Славься</b><span>Хоровая партия: слушать, петь, проверять себя</span></div></a>
-</nav>
-<div id="inst" hidden><b>Установить на телефон</b><p id="how"></p><button id="ib" hidden>Установить</button></div>
+<h1>Play it!</h1>
+<a class="h" href="strangers.html" aria-label="Turn Into Strangers, играть на пианино">
+<div class="n" aria-hidden="true"><div><i class="y" style="left:7.14%;top:8%;height:26%"></i><i class="p" style="left:21.43%;top:30%;height:20%"></i><i class="y" style="left:35.71%;top:52%;height:24%"></i><i class="p" style="left:50.00%;top:14%;height:18%"></i><i class="y" style="left:64.29%;top:38%;height:30%"></i><i class="p" style="left:78.57%;top:6%;height:22%"></i><i class="y" style="left:92.86%;top:58%;height:18%"></i><i class="y" style="left:50.00%;top:66%;height:20%"></i><i class="p" style="left:7.14%;top:64%;height:16%"></i></div><div><i class="y" style="left:7.14%;top:8%;height:26%"></i><i class="p" style="left:21.43%;top:30%;height:20%"></i><i class="y" style="left:35.71%;top:52%;height:24%"></i><i class="p" style="left:50.00%;top:14%;height:18%"></i><i class="y" style="left:64.29%;top:38%;height:30%"></i><i class="p" style="left:78.57%;top:6%;height:22%"></i><i class="y" style="left:92.86%;top:58%;height:18%"></i><i class="y" style="left:50.00%;top:66%;height:20%"></i><i class="p" style="left:7.14%;top:64%;height:16%"></i></div></div>
+<div class="k" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><u style="left:14.29%"></u><u style="left:28.57%"></u><u style="left:57.14%"></u><u style="left:71.43%"></u><u style="left:85.71%"></u></div>
+<div class="x"><b>Turn Into<br>Strangers</b><svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="35" fill="#ffd84d"/><path d="M28 23v24l20-12z" fill="#2a2050" stroke="#2a2050" stroke-width="4" stroke-linejoin="round"/></svg></div>
+</a>
+<div class="g">
+<a class="q" href="own.html"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="27" fill="#ff8fb4"/><path d="M27 15v24M15 27h24" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div><b>Своя песня</b><span>Загрузить запись</span></div></a>
+<a class="q" href="choir.html"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="27" fill="#5b46d8"/><rect x="20" y="11" width="14" height="22" rx="7" fill="#fff"/><path d="M14 26q0 13 13 13t13-13M27 39v6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><div><b>Славься</b><span>Хоровая партия</span></div></a>
+</div>
 </main>
-<script>
-{
-const $=i=>document.getElementById(i),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(!app){$('inst').hidden=false;$('how').textContent=ios?'Откройте эту страницу в Safari, нажмите «Поделиться» и выберите «На экран „Домой“».':'Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран».'}
-let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('ib').hidden=false;$('how').textContent='Приложение появится на главном экране и будет открываться без браузера.'});
-$('ib').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('ib').hidden=true};
-addEventListener('appinstalled',()=>{$('inst').hidden=true});
-}
-</script></body></html>
+</body></html>
