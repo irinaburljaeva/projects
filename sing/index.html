@@ -36,6 +36,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 .dots button.done{background:var(--done);border-color:var(--done);color:#fff}
 .dots button.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 </style>
+<style>
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}.page>*{width:100%}.page>.bar{margin-top:auto}
+</style>
+<div class="page">
 <div class="wrap">
 <div class="top">
 <div class="ttl"><h1 id="songTitle"></h1><div style="display:flex;gap:8px"><button class="qbtn" id="pnBtn" aria-label="Пианино">🎹</button><button class="qbtn" id="vtBtn" aria-label="Какой у меня голос?">?</button></div></div>
@@ -161,13 +165,14 @@ button{font:inherit;cursor:pointer;color:inherit}
 .sec.go{background:var(--done);border-color:var(--done);color:#fff}
 .foot{color:var(--mute);font-size:13px;padding:18px 0 30px}
 </style>
-<div class="wrap foot" id="more" hidden><a href="#songs">Другие песни и своя запись</a></div>
 <div class="pn-pad"></div>
 <div class="bar"><div class="wrap" style="display:block"><div id="tunerBox" hidden><div class="tuner"><div class="tn"><small>Нужно</small><b id="tnT">—</b></div><div class="meter"><div class="zone"></div><div class="mid"></div><span style="left:8px">ниже</span><span style="right:8px">выше</span><div class="nd" id="tnN"></div></div><div class="tn"><small>Вы поёте</small><b id="tnU">—</b></div></div><div id="tnMsg"></div></div><p id="ldMsg" hidden></p></div><div class="wrap">
 <button class="sec" id="back" aria-label="Предыдущий шаг">←</button>
 <button class="big" id="play">▶ Слушать</button>
 <button class="sec" id="next">Получилось →</button>
 </div></div>
+</div>
+<div class="wrap foot" id="more" hidden><a href="../playit/" aria-label="Открыть Play it!" style="display:inline-block;opacity:1"><img src="../playit/icons/icon-192.png" alt="" width="44" height="44" style="display:block;border-radius:11px"></a></div>
 
 <div class="pn" id="pn" hidden role="region" aria-label="Пианино">
 <div class="pnh"><b>🎹 Пианино</b><button id="pnX" aria-label="Закрыть">✕</button></div>
