@@ -68,9 +68,25 @@ const SOFT={
  Bm:[[6,1,71,4],[7,1,73,5],[8,1,66,1],[9,1,73,5],[10,2,66,1]],
  Fm:[[6,1,66,1],[7,1,71,4],[8,1,66,1],[9,1,69,3],[10,1,71,4],[11,1,66,1]],
  E:[[3,3,64,1],[3,3,69,4],[6,3,61,1],[6,3,68,5],[9,3,61,1]]};
+// Мелодия голоса на октаву выше, чем поётся: по строке на такт, [шаг, длина, нота, палец]
+const VERSE=[[[6,1.5,69,4],[7.5,1.5,69,4],[9,1.5,69,4],[10.5,1.5,69,4]],
+ [[0,1.5,68,3],[1.5,1.5,68,3],[3,1.5,68,3],[4.5,1.5,68,3],[6,1.5,73,5],[7.5,3,68,3],[10.5,3,66,2]],
+ [[9,1.5,64,1],[10.5,3,66,2]],
+ [[1.5,3,62,2],[4.5,3,61,1]]];
+const PRE=[[[3,1.5,71,4],[4.5,3,71,4],[7.5,1.5,66,1],[9,1.5,71,4],[10.5,3,71,4]],
+ [[1.5,1.5,66,1],[3,1.5,71,4],[4.5,3,71,4],[7.5,1.5,66,1],[9,1.5,71,4],[10.5,3,71,4]],
+ [[3,1.5,71,4],[4.5,3,71,4],[7.5,1.5,66,1],[9,1.5,71,4],[10.5,1.5,68,2]]];
+const CHOR=[[[3,1.5,73,3],[4.5,3,73,3],[7.5,1.5,69,1],[9,1.5,73,3],[10.5,3,73,3]],
+ [[1.5,1.5,69,1],[3,1.5,73,3],[4.5,2.5,73,3],[7,2,69,1],[9,1.5,73,3],[10.5,1.5,73,3]],
+ [[3,1.5,71,2],[4.5,2,74,4],[6.5,1,76,5],[7.5,2,74,4],[9.5,1,71,2],[10.5,3.5,71,2]],
+ [[6,2,74,4],[8,1,73,3],[9,.75,74,4],[9.75,.75,73,3],[10.5,3,73,3]]];
+const MEL={'Куплет 1':[...VERSE,...VERSE,...PRE,[[0,10,69,3]]],
+ 'Куплет 2':[...VERSE,...VERSE,...PRE,[[0,1.5,69,3],[1.5,3,68,2],[4.5,1.5,69,1],[6,3,71,2],[9,3,73,3]]],
+ 'Припев 1':[...CHOR,...CHOR],'Припев 2':[...CHOR,...CHOR]};
+const FIFTH={D:57,Bm:54,Fm:49,E:47,A:52};
 const four='D Bm Fm E',vs='Fm A D Bm';
 const P=[['Вступление',four.slice(0,4),'intro'],['Куплет 1',vs+' '+vs+' Fm A D D','verse'],['Припев 1',four+' '+four,'chorus'],['Проигрыш',four,'soft'],
- ['Куплет 2',vs+' '+vs+' '+vs,'verse'],['Припев 2',four+' '+four,'chorus'],['Тихая часть',four,'hold'],['Перебор',four+' '+four,'arp'],['Финал',[four,four,four,four].join(' ')+' E','arp']];
+ ['Куплет 2',vs+' '+vs+' '+vs,'verse'],['Припев 2',four+' '+four,'chorus'],['Тихая часть',four,'arp'],['Перебор',four+' '+four,'arp'],['Финал',[four,four,four,four].join(' ')+' E','arp']];
 const bars=[],secs=[];
 for(const [n,s,k] of P){secs.push({n,a:bars.length});for(const c of s.split(' '))bars.push({c,k,s:secs.length-1});secs.at(-1).b=bars.length;}
 const END=bars.length*12;
@@ -79,7 +95,12 @@ function build(easy){
  ev=[];
  bars.forEach((b,i)=>{
   const q=i*12,c=A[b.c],S=secs[b.s],last=i===S.b-1,add=(t,d,n,h)=>ev.push({t:q+t,d,m:n[0],f:n[1],h}),ch=(t,d,x=c)=>x.r.forEach(n=>add(t,d,n,1));
-  const cs=[49,1];
+  const cs=[49,1],tune=!easy&&MEL[S.n];
+  if(tune){ // правая поёт мелодию, левая держит бас и добавляет квинту
+   tune[i-S.a].forEach(([t,d,m,f])=>ev.push({t:q+t,d,m,f,h:1,v:1}));
+   if(S.n==='Куплет 1'&&last)return;
+   const turn=(b.k==='chorus'&&b.c==='E')||(S.n==='Куплет 2'&&last);
+   add(0,turn?6:12,[c.l[0],5],0);add(6,6,turn?cs:[FIFTH[b.c],1],0);return;}
   if(S.n==='Куплет 1'&&last)return;
   const hold=S.n==='Куплет 1'&&i===S.b-2;
   if(b.k==='chorus'&&b.c==='E'){add(0,6,c.l,0);add(6,6,cs,0);}
@@ -109,7 +130,7 @@ const audio=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)(
 function tone(e){
  if(!ac||!$('snd').checked)return;
  const d=Math.min(5,Math.max(.7,e.d*20/$('bpm').value*1.25)),f=440*2**((e.m-69)/12),t=ac.currentTime+.01,g=ac.createGain();
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(e.h?.12:.17,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(ac.destination);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(e.v?.24:e.h?.12:.15,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(ac.destination);
  for(const [k,a] of [[1,1],[2,.35],[3,.12]]){const o=ac.createOscillator(),q=ac.createGain();q.gain.value=a;o.frequency.value=f*k;o.connect(q);q.connect(g);o.start(t);o.stop(t+d+.05)}
 }
 $('parts').innerHTML=secs.map((s,i)=>`<button data-i="${i}" aria-pressed="false">${s.n}</button>`).join('');
@@ -122,8 +143,8 @@ function head(){
  $('pos').value=Math.max(0,pos);
 }
 const cv=$('c'),g=cv.getContext('2d');let W=0,H=0;
-const keys=[];{let i=0;for(let m=40;m<=74;m++){if(blk(m))keys[m]={k:1,x:i-.34,w:.68};else{keys[m]={k:0,x:i,w:1};i++}}}
-const NW=21,F='"Golos Text",system-ui,sans-serif';
+const keys=[];{let i=0;for(let m=40;m<=77;m++){if(blk(m))keys[m]={k:1,x:i-.34,w:.68};else{keys[m]={k:0,x:i,w:1};i++}}}
+const NW=23,F='"Golos Text",system-ui,sans-serif';
 function rr(x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2))):g.rect(x,y,w,h);}
 function draw(){
  if(W<50||H<200)return;
@@ -144,7 +165,7 @@ function draw(){
   g.fillStyle=e.h?(K.k?'#8a74f0':'#b3a2ff'):(K.k?'#1fb383':'#3ddba6');rr(x,y0,w,y1-y0,5);g.fill();
   if(y1-y0>13){g.fillStyle='#150d1c';g.font=`600 ${Math.min(17,Math.max(12,u*.72))}px ${F}`;g.textAlign='center';g.fillText(e.f,x+w/2,y1-4);}
  }
- for(const blkPass of [0,1])for(let m=40;m<=74;m++){
+ for(const blkPass of [0,1])for(let m=40;m<=77;m++){
   const K=keys[m];if(K.k!==blkPass)continue;
   const a=act[m],n=soon[m],x=K.x*u,w=K.w*u,h=K.k?kh*.62:kh;
   g.fillStyle=a?(a.h?'#8a74f0':'#1fb383'):K.k?'#1a1420':'#fbf8fd';rr(x+.5,Y,w-1,h,4);g.fill();
